@@ -233,10 +233,10 @@ function ik(R,T,a,b,s){
   const al=Math.acos((a*a+dc*dc-b*b)/(2*a*dc));
   return [[R[0]+a*Math.cos(base+s*al),R[1]+a*Math.sin(base+s*al)],[R[0]+dc*Math.cos(base),R[1]+dc*Math.sin(base)]];
 }
-const pv=(foot,ang)=>({hip:pol(foot,ang,63.5),t:ang});          // cuerpo rígido pivotando en el pie
+const pv=(foot,ang)=>({hip:pol(foot,ang,63.98),t:ang});          // cuerpo rígido pivotando en el pie
 const easeF=x=>x*x*(3-2*x);
 const mix=(a,b,u)=>Array.isArray(a)?a.map((v,i)=>v+(b[i]-v)*u):a+(b-a)*u;
-function lerpPose(A,B,u,seq){const o={},uN=seq?Math.min(1,u*2):u,uF=seq?Math.max(0,u*2-1):u;for(const k in A)o[k]=(k in B)?mix(A[k],B[k],/N(p)?$/.test(k)?uN:/F(p)?$/.test(k)?uF:u):A[k];return o}
+function lerpPose(A,B,u,seq){const o={},uN=seq?Math.min(1,u*2):u,uF=seq?Math.max(0,u*2-1):u;for(const k in A)o[k]=(k in B)?mix(A[k],B[k],/N(p|j)?$/.test(k)?uN:/F(p|j)?$/.test(k)?uF:u):A[k];return o}
 const f1=n=>Math.round(n*10)/10;
 const ln=(a,b,w,c)=>`<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
 const ci=(p,r,c)=>`<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${r}" fill="${c}"/>`;
@@ -256,14 +256,16 @@ function fig(ex,u,ghost){
   const hip=p.hip, sho=pol(hip,p.t,LEN.torso), head=pol(sho,p.t+(p.hd||0),LEN.neck), FR=!!ex.front;
   const off=(o,d)=>FR?pol(o,p.t+90,d):o, sN=off(sho,11), sF=off(sho,-11), pN=off(hip,6.5), pF=off(hip,-6.5);
   const tgt=(c,pl,o)=>pl?pol(o,pl[0],pl[1]):c;
-  const hN=tgt(p.hN,p.hNp,sN), hF=tgt(p.hF,p.hFp,sF)||hN, fN=tgt(p.fN,p.fNp,pN), fF=tgt(p.fF,p.fFp,pF)||fN;
-  const [eN,hn]=ik(sN,hN,LEN.ua,LEN.fa,eb[0]), [eF,hf]=ik(sF,hF,LEN.ua,LEN.fa,eb[1]??eb[0]);
-  const [kN,fn]=ik(pN,fN,LEN.th,LEN.sh,kb[0]), [kF,ff]=ik(pF,fF,LEN.th,LEN.sh,kb[1]??kb[0]);
+  const hN=tgt(p.hN,p.hNp,sN)||[0,0], hF=tgt(p.hF,p.hFp,sF)||hN, fN=tgt(p.fN,p.fNp,pN)||[0,0], fF=tgt(p.fF,p.fFp,pF)||fN;
+  const fk=(o,j,a,b)=>{const m=pol(o,j[0],a);return [m,pol(m,j[1],b)]};
+  const [eN,hn]=p.hNj?fk(sN,p.hNj,LEN.ua,LEN.fa):ik(sN,hN,LEN.ua,LEN.fa,eb[0]), [eF,hf]=p.hFj?fk(sF,p.hFj,LEN.ua,LEN.fa):ik(sF,hF,LEN.ua,LEN.fa,eb[1]??eb[0]);
+  const [kN,fn]=p.fNj?fk(pN,p.fNj,LEN.th,LEN.sh):ik(pN,fN,LEN.th,LEN.sh,kb[0]), [kF,ff]=p.fFj?fk(pF,p.fFj,LEN.th,LEN.sh):ik(pF,fF,LEN.th,LEN.sh,kb[1]??kb[0]);
   const toeN=p.toeN||0, toeF=p.toeF??toeN;
   let s='';
   const pr=ex.props||{};
   // suelo y objetos
   if(!ghost){s+=`<line x1="6" y1="${FLOOR}" x2="214" y2="${FLOOR}" stroke="${C.prop}" stroke-width="2" stroke-linecap="round"/>`;
+  if(pr.panel)s+=`<rect x="58" y="-30" width="104" height="${FLOOR+30}" rx="4" fill="${C.prop}" opacity=".55"/>`;
   if(pr.wall!=null) s+=`<rect x="${pr.wall}" y="-30" width="9" height="${FLOOR+30}" rx="2" fill="${C.prop}"/>`;
   if(pr.chair){const c=pr.chair;
     s+=ln([c.x+4,c.y+4],[c.x+4,FLOOR-2],4,C.prop)+ln([c.x+c.w-4,c.y+4],[c.x+c.w-4,FLOOR-2],4,C.prop);
@@ -309,7 +311,7 @@ const STAND={hip:[100,71],t:-90,fN:[102,135],fF:[98,135]};
 const CH_R={x:136,w:52,y:100,back:'r'}, CH_L={x:12,w:50,y:100,back:'l'};
 const EX={
 flex_pared:{ecc:'ab',name:'Flexión en pared',g:'pecho',m:'Pecho · hombros · tríceps',hl:['chest','arms'],props:{wall:168},
-  a:{hip:[108,73],t:-78,hN:[166,34],fN:[95,135],toeN:0},b:{hip:[116,75],t:-68,hN:[166,34],fN:[95,135],toeN:0},
+  a:{...pv([72,135],-62),hN:[167,48],fN:[72,135],toeN:0,hd:-6},b:{...pv([72,135],-52),hN:[167,48],fN:[72,135],toeN:0,hd:-10},
   steps:['De pie a un paso largo de la pared, manos a la altura del pecho.','Dobla los codos y acerca el pecho a la pared con el cuerpo recto.','Empuja hasta estirar los brazos.'],
   tip:'Cuanto más lejos pongas los pies, más trabaja el pecho.',bad:'Sacar la cadera hacia atrás o dejar que se hunda.'},
 flex_incl:{ecc:'ab',name:'Flexión inclinada',g:'pecho',m:'Pecho · tríceps',hl:['chest','arms'],props:{chair:CH_R},
@@ -321,57 +323,57 @@ flex_rod:{ecc:'ab',name:'Flexión de rodillas',g:'pecho',m:'Pecho · hombros · 
   steps:['Rodillas en el suelo (pon una toalla), manos algo más abiertas que los hombros.','Baja el pecho hasta casi tocar el suelo.','Empuja el suelo hasta estirar los brazos.'],
   tip:'La línea recta va de las rodillas a la cabeza.',bad:'Bajar solo la cabeza en lugar del pecho.'},
 flex:{ecc:'ab',name:'Flexión clásica',g:'pecho',m:'Pecho · hombros · tríceps · core',hl:['chest','arms'],
-  a:{...pv([36,130],-22.6),hN:[140,135],fN:[36,130],toeN:80,hd:-14},b:{...pv([36,130],-8),hN:[140,135],fN:[36,130],toeN:80,hd:-14},
+  a:{...pv([36,131],-23.5),hN:[125,135],fN:[36,131],toeN:80,hd:-14},b:{...pv([36,131],-3.6),hN:[125,135],fN:[36,131],toeN:80,hd:-16},
   steps:['Manos bajo los hombros, pies juntos, cuerpo recto.','Baja 2 segundos hasta que el pecho roce el suelo.','Empuja fuerte hacia arriba.'],
   tip:'Baja lento y sube rápido: así crece el pecho.',bad:'Cadera caída o levantada; mantén la tabla.'},
 flex_decl:{ecc:'ab',name:'Flexión declinada',g:'pecho',m:'Pecho superior · hombros',hl:['chest','shoulders'],props:{chair:CH_L},
-  a:{...pv([44,93],-2.6),hN:[152,135],fN:[44,93],toeN:80,hd:-20},b:{...pv([44,93],11),hN:[152,135],fN:[44,93],toeN:80,hd:-28},
+  a:{...pv([44,93],-0.5),hN:[142,135],fN:[44,93],toeN:80,hd:-20},b:{...pv([44,93],15.8),hN:[142,135],fN:[44,93],toeN:80,hd:-26},
   steps:['Silla firme pegada a la pared. Pies sobre el asiento, manos en el suelo bajo los hombros.','Baja controlando hasta que la frente se acerque al suelo.','Empuja hasta arriba sin arquear la espalda.'],
   tip:'Trabaja la parte alta del pecho, la que da forma cuadrada.',bad:'Hundir la zona lumbar; aprieta el abdomen.'},
-fondos:{name:'Fondos en silla',g:'brazos',m:'Tríceps · pecho inferior',hl:['arms'],props:{chair:{x:34,w:50,y:100,back:'l'}},eb:-1,ecc:'ab',
+fondos:{name:'Fondos en silla',g:'brazos',m:'Tríceps · pecho inferior',hl:['arms'],props:{chair:{x:34,w:50,y:100,back:'l'}},eb:1,ecc:'ab',
   a:{hip:[99,98],t:-95,hN:[82,99],fN:[150,134],toeN:0},b:{hip:[100,120],t:-95,hN:[82,99],fN:[150,134],toeN:0},
 
   steps:['Silla firme con el respaldo pegado a la pared. Manos en el borde del asiento, cadera justo delante.','Dobla los codos hacia atrás y baja la cadera.','Empuja hasta estirar los brazos.'],
   tip:'Para hacerlo más fácil, dobla las rodillas y acerca los pies.',bad:'Bajar demasiado: para cuando el codo esté a 90°.'},
-pike:{ecc:'ab',name:'Flexión en pica',g:'hombros',m:'Hombros · tríceps',hl:['shoulders','arms'],eb:-1,
-  a:{hip:[84,74],t:42,hN:[150,135],fN:[60,131],toeN:75},b:{hip:[90,78],t:52,hN:[150,135],fN:[60,131],toeN:75},
+pike:{name:'Flexión en pica',g:'hombros',m:'Hombros · tríceps',hl:['shoulders','arms'],eb:-1,ecc:'ab',
+  a:{hip:[112,72],t:42.8,hN:[180,135],fN:[96,134],toeN:75,hd:10},b:{hip:[128,80],t:40.8,hN:[180,135],fN:[96,134],toeN:75,hd:40},
   steps:['Forma una V invertida: cadera arriba, manos y pies en el suelo.','Dobla los codos y lleva la cabeza hacia el suelo, entre las manos.','Empuja de vuelta a la V.'],
   tip:'Hombros anchos = cintura que se ve más estrecha.',bad:'Convertirlo en una flexión normal bajando la cadera.'},
 press:{name:'Press de hombro con mochila',g:'hombros',m:'Hombros · tríceps',hl:['shoulders','arms'],props:{pack:-3},
-  a:{...STAND,hNp:[-18,21]},b:{...STAND,hNp:[-86,42]},
+  a:{...STAND,hNj:[72,-82],hFj:[72,-82]},b:{...STAND,hNj:[-86,-88],hFj:[-86,-88]},
   steps:['De pie, mochila cargada (libros o botellas) a la altura del pecho.','Empújala recta hacia arriba hasta estirar los brazos.','Baja controlando hasta el pecho.'],
   tip:'Yo te digo cuánto peso poner y cuándo subirlo.',bad:'Arquear la espalda; aprieta glúteos y abdomen.'},
 curl:{name:'Curl de bíceps con botellas',g:'brazos',m:'Bíceps · antebrazos',hl:['arms'],props:{bottle:1},
-  a:{...STAND,hNp:[80,47]},b:{...STAND,hNp:[-8,17]},
+  a:{...STAND,hNj:[90,82],hFj:[90,82]},b:{...STAND,hNj:[90,-52],hFj:[90,-52]},
   steps:['De pie, una botella grande de agua en cada mano (o la mochila sujeta con las dos manos), brazos estirados.','Sube doblando los codos, sin separarlos del cuerpo.','Baja en 3 segundos.'],
   tip:'La bajada lenta es la mitad del ejercicio.',bad:'Balancear el cuerpo para ayudarte.'},
 remo:{name:'Remo con mochila',g:'espalda',m:'Dorsales · espalda media · bíceps',hl:['back','arms'],props:{pack:14},
-  a:{hip:[88,78],t:-25,hNp:[90,46],fN:[102,135],fF:[98,135],hd:-28},b:{hip:[88,78],t:-25,hNp:[127,19],fN:[102,135],fF:[98,135],hd:-28},
+  a:{hip:[86,80],t:-45,hNj:[92,92],hFj:[92,92],fN:[102,135],fF:[98,135],hd:-18},b:{hip:[86,80],t:-45,hNj:[210,85],hFj:[210,85],fN:[102,135],fF:[98,135],hd:-18},
   steps:['Rodillas algo dobladas, inclina el torso con la espalda recta.','Tira de la mochila hacia el ombligo llevando los codos atrás.','Aprieta la espalda 1 segundo y baja.'],
   tip:'Una espalda fuerte abre los hombros y corrige la postura de escritorio.',bad:'Redondear la espalda; saca pecho.'},
 superman:{name:'Superman',g:'espalda',m:'Lumbares · glúteos · espalda alta',hl:['back','glutes'],
-  a:{hip:[100,131],t:0,hNp:[2,47],fNp:[178,62],toeN:180,hd:-4},b:{hip:[100,131],t:-14,hNp:[-22,47],fNp:[193,62],toeN:180,hd:-8},
+  a:{hip:[100,131],t:0,hNj:[0,0],hFj:[0,0],fNj:[180,180],fFj:[180,180],toeN:180,hd:-4},b:{hip:[100,131],t:-12,hNj:[-14,-14],hFj:[-14,-14],fNj:[192,192],fFj:[192,192],toeN:180,hd:-6},
   steps:['Boca abajo, brazos estirados al frente.','Levanta a la vez brazos, pecho y piernas.','Aguanta 2 segundos arriba y baja suave.'],
   tip:'Mira al suelo para no forzar el cuello.',bad:'Subir de golpe; es un movimiento corto y controlado.'},
 birddog:{name:'Bird-dog',g:'core',m:'Core · lumbares · glúteos',hl:['abs','glutes'],side:1,
-  a:{hip:[84,102],t:-12,hN:[134,135],hF:[134,135],fN:[50,132],fF:[50,132],toeN:180,hd:-10},
-  b:{hip:[84,102],t:-12,hN:[176,84],hF:[134,135],fN:[50,132],fF:[22,100],toeN:180,hd:-10},
+  a:{hip:[84,101],t:-17.7,hNj:[90,90],hFj:[90,90],fNj:[90,180],fFj:[90,180],toeN:180,hd:-10},
+  b:{hip:[84,101],t:-17.7,hNj:[-2,-2],hFj:[90,90],fNj:[90,180],fFj:[178,178],toeN:180,hd:-12},
   steps:['A cuatro patas: manos bajo los hombros, rodillas bajo la cadera.','Estira un brazo al frente y la pierna contraria atrás.','Aguanta 2 segundos, vuelve y cambia de lado.'],
   tip:'Imagina un vaso de agua sobre tu espalda: que no se derrame.',bad:'Girar la cadera al levantar la pierna.'},
 sentadilla:{ecc:'ab',name:'Sentadilla',g:'piernas',m:'Cuádriceps · glúteos',hl:['thighs','glutes'],
   a:{...STAND,hNp:[78,46]},b:{hip:[82,100],t:-65,hNp:[0,46],fN:[102,135],fF:[98,135]},
   steps:['Pies al ancho de los hombros, puntas ligeramente abiertas.','Lleva la cadera atrás y abajo, como al sentarte.','Empuja el suelo y sube.'],
   tip:'Las piernas son el músculo más grande: es lo que más calorías gasta.',bad:'Levantar los talones o juntar las rodillas.'},
-zancada:{ecc:'ab',name:'Zancada atrás',g:'piernas',m:'Cuádriceps · glúteos',hl:['thighs','glutes'],side:1,
-  a:{hip:[102,71],t:-90,hNp:[84,40],fN:[100,135],fF:[104,135],toeN:0,toeF:0},b:{hip:[100,92],t:-85,hNp:[84,40],fN:[62,131],fF:[112,135],toeN:80,toeF:0},
+zancada:{ecc:'ab',name:'Zancada atrás',g:'piernas',m:'Cuádriceps · glúteos',hl:['thighs','glutes'],side:1,kb:[-1,1],
+  a:{hip:[126,71],t:-90,hNp:[84,40],fNj:[90,90],fF:[126,135],toeN:0,toeF:0},b:{hip:[96,103],t:-90,hNp:[84,40],fNj:[98,178],fF:[128,135],toeN:80,toeF:0},
   steps:['De pie, manos en la cintura.','Da un paso largo atrás y baja hasta que la rodilla casi toque el suelo.','Empuja con la pierna de delante y vuelve. Alterna.'],
   tip:'El peso va en el talón de la pierna de delante.',bad:'Paso demasiado corto: la rodilla de delante se va muy adelante.'},
 wallsit:{name:'Sentadilla en pared',g:'piernas',m:'Cuádriceps (isométrico)',hl:['thighs'],timed:1,props:{wall:40},
-  a:{hip:[60,103],t:-90,hNp:[60,44],fN:[92,135]},b:{hip:[60,104.5],t:-90,hNp:[60,44],fN:[92,135]},
+  a:{hip:[60,103],t:-90,hNj:[70,-120],hFj:[70,-120],fN:[92,135]},b:{hip:[60,103.5],t:-90,hd:-3,hNj:[70,-120],hFj:[70,-120],fN:[92,135]},
   steps:['Espalda pegada a la pared.','Baja hasta que los muslos queden paralelos al suelo.','Aguanta respirando; no apoyes las manos para empujar.'],
   tip:'Quema, y es normal. Respira lento.',bad:'Despegar la espalda de la pared o empujar con las manos en los muslos.'},
 puente:{name:'Puente de glúteo',g:'piernas',m:'Glúteos · isquios · lumbares',hl:['glutes','thighs'],
-  a:{hip:[116,130],t:180,hd:0,hN:[117,134],fN:[160,135]},b:{hip:[109.8,107],t:150,hd:30,hN:[117,134],fN:[160,135]},
+  a:{hip:[116,131],t:180,hd:0,hN:[118,135],fN:[154,135]},b:{hip:[113.2,115.3],t:160,hd:20,hN:[118,135],fN:[154,135]},
   steps:['Boca arriba, rodillas dobladas, pies cerca de la cadera.','Empuja con los talones y sube la cadera.','Aprieta glúteos 1 segundo arriba y baja.'],
   tip:'Arriba, rodillas, cadera y hombros forman una línea.',bad:'Arquear la espalda en lugar de apretar glúteos.'},
 talones:{name:'Elevación de talones',g:'piernas',m:'Gemelos',hl:['calves'],
@@ -379,7 +381,7 @@ talones:{name:'Elevación de talones',g:'piernas',m:'Gemelos',hl:['calves'],
   steps:['De pie, apóyate en una pared si lo necesitas.','Sube de puntillas todo lo que puedas.','Baja lento, en 2 segundos.'],
   tip:'Hazlo en el borde de un escalón para más recorrido.',bad:'Rebotar; cada repetición con pausa arriba.'},
 plancha:{name:'Plancha',g:'core',m:'Abdomen · core completo',hl:['abs'],timed:1,eb:1,
-  a:{...pv([36,130],-10),hN:[167.8,135],fN:[36,130],toeN:80,hd:-8},b:{hip:[98.5,117.6],t:-10.6,hN:[167.8,135],fN:[36,130],toeN:80,hd:-8},
+  a:{...pv([36,132],-13.1),hNj:[90,0],hFj:[90,0],fN:[36,132],toeN:80,hd:-6},b:{...pv([36,132],-13.6),hNj:[90,0],hFj:[90,0],fN:[36,132],toeN:80,hd:-6},
   steps:['Antebrazos en el suelo, codos bajo los hombros.','Cuerpo recto de cabeza a talones.','Aprieta abdomen y glúteos y respira.'],
   tip:'Mejor 20 segundos perfectos que 60 con la cadera caída.',bad:'Cadera hundida: se carga la zona lumbar.'},
 crunch:{name:'Crunch abdominal',g:'core',m:'Abdomen superior',hl:['abs'],
@@ -387,19 +389,19 @@ crunch:{name:'Crunch abdominal',g:'core',m:'Abdomen superior',hl:['abs'],
   steps:['Boca arriba, rodillas dobladas, manos en las sienes.','Despega los hombros del suelo enrollando el tronco.','Baja lento sin apoyar del todo la cabeza.'],
   tip:'Es un movimiento corto: solo se despegan los omóplatos.',bad:'Tirar del cuello con las manos.'},
 elev_piernas:{name:'Elevación de piernas',g:'core',m:'Abdomen inferior',hl:['abs'],
-  a:{hip:[110,131],t:180,hN:[156,134],fNp:[-5,63],toeN:-90},b:{hip:[110,131],t:180,hN:[156,134],fNp:[-88,63],toeN:-178},
+  a:{hip:[110,131],t:180,hN:[150,135],fNj:[-6,6],fFj:[-6,6],toeN:-80},b:{hip:[110,131],t:180,hN:[150,135],fNj:[-90,-78],fFj:[-90,-78],toeN:-170},
   steps:['Boca arriba, manos junto a la cadera.','Sube las piernas juntas hasta la vertical.','Baja lento sin que toquen el suelo.'],
   tip:'Si tira la espalda, dobla un poco las rodillas.',bad:'Despegar la zona lumbar del suelo.'},
 press_suelo:{name:'Press de pecho en suelo',g:'pecho',m:'Pecho · tríceps',hl:['chest','arms'],props:{pack:-3},
-  a:{hip:[116,130],t:180,hd:0,hNp:[-90,22],fN:[160,135]},b:{hip:[116,130],t:180,hd:0,hNp:[-90,46],fN:[160,135]},
+  a:{hip:[116,131],t:180,hd:0,hNj:[0,-90],hFj:[0,-90],fN:[160,135]},b:{hip:[116,131],t:180,hd:0,hNj:[-90,-90],hFj:[-90,-90],fN:[160,135]},
   steps:['Boca arriba, rodillas dobladas, mochila cargada sobre el pecho sujeta con las dos manos.','Empújala recta hacia el techo hasta estirar los brazos.','Baja en 3 segundos hasta que los codos toquen el suelo.'],
   tip:'Aprieta el pecho arriba 1 segundo: es lo que lo pone firme.',bad:'Rebotar los codos contra el suelo.'},
 flex_diam:{ecc:'ab',name:'Flexión cerrada',g:'pecho',m:'Pecho interno · tríceps',hl:['chest','arms'],
-  a:{...pv([36,130],-22.6),hN:[132,135],fN:[36,130],toeN:80,hd:-14},b:{...pv([36,130],-8),hN:[132,135],fN:[36,130],toeN:80,hd:-14},
+  a:{...pv([36,131],-23.2),hN:[128,135],fN:[36,131],toeN:80,hd:-14},b:{...pv([36,131],-3.6),hN:[128,135],fN:[36,131],toeN:80,hd:-16},
   steps:['Posición de flexión con las manos juntas bajo el pecho.','Baja con los codos pegados al cuerpo.','Empuja hasta arriba sin abrir los codos.'],
   tip:'Si no sale, hazla con las rodillas apoyadas.',bad:'Abrir los codos: se pierde el trabajo de tríceps y carga la muñeca.'},
 peso_muerto:{ecc:'ab',name:'Peso muerto con mochila',g:'espalda',m:'Lumbares · glúteos · isquios',hl:['back','glutes','thighs'],props:{pack:14},
-  a:{...STAND,hNp:[90,46],hd:0},b:{hip:[90,76],t:-30,hNp:[90,46],fN:[102,135],fF:[98,135],hd:-25},
+  a:{...STAND,hNj:[92,92],hFj:[92,92],hd:0},b:{hip:[82,76.5],t:-55,hNj:[100,100],hFj:[100,100],fN:[100,135],fF:[98,135],hd:-10},
   steps:['De pie, mochila cargada sujeta con las dos manos delante de los muslos.','Lleva la cadera atrás y baja la mochila pegada a las piernas, espalda recta.','Aprieta glúteos y vuelve arriba.'],
   tip:'Es el antídoto de la silla: despierta toda la parte de atrás del cuerpo.',bad:'Redondear la espalda o doblar mucho las rodillas: es bisagra de cadera, no sentadilla.'},
 elev_front:{name:'Elevación frontal con botellas',g:'hombros',m:'Hombros',hl:['shoulders'],props:{bottle:1},
@@ -407,27 +409,26 @@ elev_front:{name:'Elevación frontal con botellas',g:'hombros',m:'Hombros',hl:['
   steps:['De pie, una botella en cada mano, brazos estirados.','Súbelas al frente hasta la altura de los hombros.','Baja en 3 segundos.'],
   tip:'Hombros con forma hacen que el torso se vea más ancho y la cintura menor.',bad:'Balancear el cuerpo o subir por encima de los hombros.'},
 patada:{name:'Patada de tríceps con botella',g:'brazos',m:'Tríceps',hl:['arms'],props:{bottle:1},
-  a:{hip:[88,78],t:-25,hNp:[122,40],fN:[102,135],fF:[98,135],hd:-28},b:{hip:[88,78],t:-25,hNp:[155,47.5],fN:[102,135],fF:[98,135],hd:-28},
+  a:{hip:[88,78],t:-45,hNj:[140,90],hFj:[140,90],fN:[102,135],fF:[98,135],hd:-18},b:{hip:[88,78],t:-45,hNj:[140,140],hFj:[140,140],fN:[102,135],fF:[98,135],hd:-18},
   steps:['Rodillas algo dobladas, torso inclinado con la espalda recta, codos pegados al cuerpo y doblados.','Estira los brazos hacia atrás sin mover los codos.','Vuelve lento.'],
   tip:'El tríceps es dos tercios del brazo: es lo que lo hace ver firme.',bad:'Mover el hombro en lugar de solo el codo.'},
 deadbug:{name:'Bicho muerto',g:'core',m:'Abdomen profundo · lumbares',hl:['abs'],side:1,
-  a:{hip:[112,131],t:180,hd:0,hNp:[-90,46],hFp:[-90,46],fNp:[-45,45],fFp:[-45,45],toeN:-90},
-  b:{hip:[112,131],t:180,hd:0,hNp:[-172,46],hFp:[-90,46],fNp:[-45,45],fFp:[-8,62],toeN:-90},
+  a:{hip:[112,131],t:180,hd:0,hNj:[-90,-90],hFj:[-90,-90],fNj:[-90,0],fFj:[-90,0],toeN:-90},
+  b:{hip:[112,131],t:180,hd:0,hNj:[-172,-172],hFj:[-90,-90],fNj:[-90,0],fFj:[-8,-8],toeN:-90},
   steps:['Boca arriba, brazos al techo y rodillas dobladas sobre la cadera.','Baja a la vez un brazo atrás y la pierna contraria al frente, sin tocar el suelo.','Vuelve y cambia de lado.'],
   tip:'La zona lumbar pegada al suelo todo el tiempo: eso es el ejercicio.',bad:'Arquear la espalda al estirar la pierna.'},
-angel:{name:'Ángel de pared',g:'espalda',m:'Espalda alta · postura',hl:['back','shoulders'],front:1,eb:[1,-1],ecc:'ba',
-  a:{...STAND,hip:[110,71],hN:[136,10],hF:[84,10],fN:[117,135],fF:[103,135],toeN:0,toeF:180},b:{...STAND,hip:[110,71],hN:[148,-14],hF:[72,-14],fN:[117,135],fF:[103,135],toeN:0,toeF:180},
-
+angel:{name:'Ángel de pared',g:'espalda',m:'Espalda alta · postura',hl:['back','shoulders'],front:1,props:{panel:1},ecc:'ba',
+  a:{...STAND,hip:[110,71],hNj:[35,-55],hFj:[145,235],fN:[117,135],fF:[103,135],toeN:0,toeF:180},b:{...STAND,hip:[110,71],hNj:[-62,-62],hFj:[242,242],fN:[117,135],fF:[103,135],toeN:0,toeF:180},
   steps:['Espalda, cabeza y glúteos contra la pared; brazos en forma de «W» pegados a la pared.','Desliza los brazos hacia arriba hasta formar una «Y».','Baja lento sin despegarlos.'],
   tip:'Deshace los hombros caídos de tantas horas frente a la pantalla.',bad:'Arquear la zona lumbar para poder subir los brazos.'},
 jacks:{name:'Polichinelas',g:'cardio',m:'Cardio · hombros · piernas',hl:['shoulders','calves'],timed:1,front:1,eb:[-1,1],tempo:'fast',period:1.1,
-  a:{hip:[110,71],t:-90,hNp:[80,46],hFp:[100,46],fN:[116,135],fF:[104,135],toeN:0,toeF:180},
-  b:{hip:[110,73],t:-90,hNp:[-58,46],hFp:[-122,46],fN:[136,134],fF:[84,134],toeN:0,toeF:180},
-
+  a:{hip:[110,71],t:-90,hNj:[92,92],hFj:[88,88],fNj:[88,88],fFj:[92,92],toeN:0,toeF:180},
+  b:{hip:[110,74.5],t:-90,hNj:[-70,-70],hFj:[250,250],fNj:[70,72],fFj:[110,108],toeN:0,toeF:180},
   steps:['De pie, pies juntos y brazos a los lados.','Abre las piernas a los lados mientras subes los brazos por encima de la cabeza.','Vuelve a cerrar y repite a ritmo constante.'],
   tip:'Sin salto también cuenta: abre una pierna y luego la otra. Cuida las rodillas.',bad:'Caer con las piernas rígidas: aterriza suave, con las rodillas sueltas.'},
 bicicleta:{tempo:'slow',name:'Bicicleta abdominal',g:'core',m:'Oblicuos · abdomen',hl:['abs'],side:1,seq:1,
-  a:{hip:[112,131],t:192,hd:6,hN:[56,108],fNp:[-62,38],fFp:[-12,62],toeN:-90},b:{hip:[112,131],t:192,hd:6,hN:[56,108],fNp:[-12,62],fFp:[-62,38],toeN:-90},
+  a:{hip:[112,131],t:210,hd:-10,hNj:[-20,-170],hFj:[-40,-175],fNj:[-110,-20],fFj:[-12,-12],toeN:-90},
+  b:{hip:[112,131],t:210,hd:-10,hNj:[-40,-175],hFj:[-20,-170],fNj:[-12,-12],fFj:[-110,-20],toeN:-90},
   steps:['Boca arriba, manos en las sienes, hombros un poco despegados del suelo.','Lleva una rodilla al pecho mientras estiras la otra pierna y giras el torso hacia la rodilla.','Cambia de lado despacio, sin tirar del cuello.'],
   tip:'Lento y con giro: los oblicuos marcan la cintura.',bad:'Pedalear rápido moviendo solo las piernas.'},
 crunch_inv:{name:'Crunch inverso',g:'core',m:'Abdomen inferior',hl:['abs'],
@@ -435,30 +436,28 @@ crunch_inv:{name:'Crunch inverso',g:'core',m:'Abdomen inferior',hl:['abs'],
   steps:['Boca arriba, manos junto a la cadera, rodillas dobladas sobre la cadera.','Lleva las rodillas al pecho despegando la cadera del suelo.','Baja lento hasta la posición inicial.'],
   tip:'Trabaja la parte baja del abdomen, la zona de la barriga.',bad:'Tomar impulso con las piernas: sube con el abdomen.'},
 plancha_toque:{name:'Plancha con toque de hombro',g:'core',m:'Abdomen · oblicuos · hombros',hl:['abs','shoulders'],side:1,
-  a:{...pv([36,130],-22.6),hN:[140,135],hF:[140,135],fN:[36,130],toeN:80,hd:-14},b:{...pv([36,130],-22.6),hN:[128,90],hF:[140,135],fN:[36,130],toeN:80,hd:-14},
-
+  a:{...pv([36,132],-24.2),hNj:[90,90],hFj:[90,90],fN:[36,132],toeN:80,hd:-14},b:{...pv([36,132],-24.2),hNj:[100,-84],hFj:[90,90],fN:[36,132],toeN:80,hd:-14},
   steps:['Posición de flexión con los pies separados.','Toca un hombro con la mano contraria sin girar la cadera.','Apoya y cambia de mano.'],
   tip:'Cuanto más separes los pies, más fácil mantener la cadera quieta.',bad:'Balancear la cadera de lado a lado.'},
 rueda:{ecc:'ab',name:'Rueda abdominal',g:'core',m:'Abdomen completo · core profundo',hl:['abs','shoulders'],props:{wheel:1},
-  a:{hip:[82,114],t:-42,hN:[122,131],fN:[30,118],toeN:180,hd:-12},b:{hip:[89,127],t:-12,hN:[180,131],fN:[30,118],toeN:180,hd:-6},
+  a:{hip:[63.6,102.5],t:-23.7,hNj:[90,90],hFj:[90,90],fNj:[100,180],fFj:[100,180],toeN:180,hd:-12},b:{hip:[88.1,123],t:-20,hNj:[31,31],hFj:[31,31],fNj:[160,180],fFj:[160,180],toeN:180,hd:-6},
   steps:['De rodillas sobre una toalla, manos en la rueda justo debajo de los hombros.','Aprieta abdomen y glúteos y rueda hacia delante despacio, solo hasta donde aguantes sin que se hunda la zona lumbar.','Vuelve tirando con el abdomen, no con los brazos.'],
   tip:'Rueda hacia una pared: que te frene a medio camino. Cada semana, aléjate un poco.',bad:'Dejar caer la cadera y arquear la espalda: carga la zona lumbar.'},
 escalador:{tempo:'fast',name:'Escalador',g:'cardio',m:'Core · hombros · cardio',hl:['abs','thighs'],timed:1,seq:1,
-  a:{hip:[94,100],t:-15.6,hN:[140,135],fN:[38,129],fF:[100,128],toeN:80,hd:-14},b:{hip:[94,100],t:-15.6,hN:[140,135],fN:[100,128],fF:[38,129],toeN:80,hd:-14},
+  a:{hip:[94.4,99],t:-15.1,hNj:[90,90],hFj:[90,90],fNj:[30,175],fFj:[149,149],toeN:60,toeF:80,hd:-14},b:{hip:[94.4,99],t:-15.1,hNj:[90,90],hFj:[90,90],fNj:[149,149],fFj:[30,175],toeN:80,toeF:60,hd:-14},
   steps:['Posición de flexión, brazos estirados.','Lleva una rodilla al pecho y cambia de pierna.','Mantén el ritmo sin levantar la cadera.'],
   tip:'Empieza despacio; el ritmo llega con las semanas.',bad:'Rebotar con la cadera arriba y abajo.'},
 marcha:{tempo:'fast',name:'Marcha con rodillas altas',g:'cardio',m:'Calentamiento · cardio suave',hl:['thighs'],timed:1,seq:1,
-  a:{hip:[100,71],t:-90,hNp:[130,38],hFp:[30,34],fN:[112,100],fF:[98,135],toeN:25,toeF:0},
-  b:{hip:[100,71],t:-90,hNp:[30,34],hFp:[130,38],fN:[102,135],fF:[108,100],toeN:0,toeF:25},
+  a:{hip:[100,71],t:-90,hNj:[120,30],hFj:[60,-30],fNj:[0,90],fFj:[90,90],toeN:60,toeF:0},
+  b:{hip:[100,71],t:-90,hNj:[60,-30],hFj:[120,30],fNj:[90,90],fFj:[0,90],toeN:0,toeF:60},
+  frames:['a',{hip:[100,71],t:-90,hNj:[90,10],hFj:[90,10],fNj:[90,90],fFj:[90,90],toeN:0,toeF:0},'b',{hip:[100,71],t:-90,hNj:[90,10],hFj:[90,10],fNj:[90,90],fFj:[90,90],toeN:0,toeF:0}],
   steps:['De pie, espalda recta.','Sube una rodilla a la altura de la cadera y mueve el brazo contrario.','Alterna sin saltar, a buen ritmo.'],
   tip:'Sin impacto: cuida las rodillas mientras bajas de peso.',bad:'Inclinarte hacia atrás al subir la rodilla.'},
-rodilla_codo:{name:'Rodilla al codo',g:'cardio',m:'Cardio · oblicuos · abdomen',hl:['abs','thighs'],timed:1,front:1,eb:[1,-1],tempo:'fast',period:2,tu:.25,
-  a:{hip:[110,72],t:-90,hd:0,hN:[118,12],hF:[102,12],fN:[121,135],fF:[99,135],toeN:0,toeF:180},
-  b:{hip:[110,76],t:-74,hd:8,hN:[126,14],hF:[117,66],fN:[113,98],fF:[100,135],toeN:0,toeF:180},
-  frames:['a','b','a',{hip:[110,76],t:-106,hd:-8,hN:[103,66],hF:[94,14],fN:[120,135],fF:[107,98],toeN:0,toeF:180}],
-
-  steps:['De pie, manos detrás de la cabeza, codos abiertos.','Sube una rodilla y baja el codo contrario hasta tocarla, girando un poco el tronco.','Vuelve y cambia de lado, a buen ritmo.'],
-  tip:'Sin impacto y trabaja la cintura: lleva el codo a la rodilla, no la cabeza.',bad:'Encorvar la espalda: el pecho va alto.'},
+sent_alcance:{name:'Sentadilla con brazos arriba',g:'cardio',m:'Cardio · piernas · hombros',hl:['thighs','glutes','shoulders'],timed:1,tempo:'fast',period:1.6,
+  a:{hip:[100,71],t:-90,hNj:[-86,-86],hFj:[-86,-86],fNj:[90,90],fFj:[90,90],toeN:0,toeF:0},
+  b:{hip:[84,100],t:-62,hd:-10,hNj:[20,20],hFj:[20,20],fNj:[22,112],fFj:[22,112],toeN:0,toeF:0},
+  steps:['De pie, pies al ancho de los hombros.','Baja en sentadilla con los brazos al frente.','Sube y estira los brazos hacia el techo. Sin parar, a buen ritmo.'],
+  tip:'Sin saltos: sube pulsaciones cuidando las rodillas.',bad:'Levantar los talones al bajar.'},
 };
 const GROUPS=[['todos','Todos'],['pecho','Pecho'],['espalda','Espalda'],['hombros','Hombros'],['brazos','Brazos'],['piernas','Piernas'],['core','Core'],['cardio','Cardio']];
 
@@ -467,7 +466,7 @@ const RT={
 A:{name:'Pecho y brazos',focus:'Empuje',desc:'Pecho firme, hombros y tríceps.',lv:{
  1:[['marcha',1,40],['flex_pared',3,10],['flex_incl',2,6],['press',3,10],['press_suelo',2,10,4],['curl',2,10,2],['elev_front',2,10,3]],
  2:[['marcha',1,60],['flex_incl',3,10],['flex_rod',3,8],['press_suelo',3,12,2],['press',3,12],['fondos',2,8,3],['patada',2,10,4],['curl',3,12]],
- 3:[['rodilla_codo',1,60],['flex',3,8],['flex_decl',2,6],['press_suelo',3,14,2],['pike',3,8,3],['fondos',3,10],['flex_diam',2,6,4],['patada',3,12]]}},
+ 3:[['sent_alcance',1,60],['flex',3,8],['flex_decl',2,6],['press_suelo',3,14,2],['pike',3,8,3],['fondos',3,10],['flex_diam',2,6,4],['patada',3,12]]}},
 B:{name:'Piernas y core',focus:'Tren inferior',desc:'El día que más calorías gasta.',lv:{
  1:[['marcha',1,40],['sentadilla',3,10],['puente',3,12],['talones',2,15,2],['crunch',3,10],['birddog',2,6,3],['deadbug',2,6,4]],
  2:[['marcha',1,60],['sentadilla',3,15],['zancada',3,8],['puente',3,15],['wallsit',2,30,2],['rueda',2,6,3],['deadbug',2,8,4],['escalador',3,20]],
@@ -475,18 +474,18 @@ B:{name:'Piernas y core',focus:'Tren inferior',desc:'El día que más calorías 
 C:{name:'Espalda y postura',focus:'Tirón',desc:'Abre los hombros y endereza la espalda.',lv:{
  1:[['marcha',1,40],['remo',3,10],['superman',3,8],['flex_pared',2,12],['birddog',2,6,2],['curl',2,10,3],['angel',2,10,4]],
  2:[['marcha',1,60],['remo',4,12],['peso_muerto',3,10,4],['superman',3,10],['flex_incl',3,10],['curl',3,12,2],['angel',2,12,3],['plancha',3,30]],
- 3:[['rodilla_codo',1,60],['remo',4,15],['peso_muerto',3,12],['flex',3,8],['curl',4,12,2],['pike',2,8,3],['elev_front',2,10,4],['plancha_toque',3,8]]}},
+ 3:[['sent_alcance',1,60],['remo',4,15],['peso_muerto',3,12],['flex',3,8],['curl',4,12,2],['pike',2,8,3],['elev_front',2,10,4],['plancha_toque',3,8]]}},
 D:{name:'Cuerpo completo',focus:'Quema',desc:'Todo el cuerpo a buen ritmo.',lv:{
  1:[['marcha',1,40],['sentadilla',3,10],['flex_pared',3,10],['puente',3,10],['jacks',3,30,3],['crunch',2,10,2],['elev_front',2,10,4]],
  2:[['marcha',1,60],['sentadilla',3,15],['flex_rod',3,8],['escalador',3,20],['remo',3,12],['jacks',3,40,3],['bicicleta',2,10,2],['elev_front',2,12,4]],
- 3:[['rodilla_codo',1,60],['zancada',3,12],['flex',3,8],['escalador',3,30],['remo',3,15,3],['flex_decl',2,6],['deadbug',2,8,4],['plancha',3,45,2]]}}
+ 3:[['sent_alcance',1,60],['zancada',3,12],['flex',3,8],['escalador',3,30],['remo',3,15,3],['flex_decl',2,6],['deadbug',2,8,4],['plancha',3,45,2]]}}
 };
 const CYCLE=['A','B','C','D'];
 {const x=[['sentadilla',1,10],['flex_pared',1,10],['talones',1,15]];RT.P={name:'Pausa activa',focus:'Trabajo',desc:'',lv:{1:x,2:x,3:x}}}
 RT.K={name:'Cardio suave',focus:'Cardio',desc:''};
 const KMIN=[0,15,15,20,20,20,25,25,25,25,30,30,30];
 function kRoutine(w=S.pw){const hold=S.hold&&w>=9,adj=S.kAdj||0,T=Math.max(10,Math.min(35,(hold?25:KMIN[w])+adj)),out=[['marcha',1,180]];
-  if(w>=9&&!hold){const n=Math.max(4,Math.min(10,(w===9?6:8)+adj/5*2)),h=w===9?30:40,F=['escalador','rodilla_codo','jacks'];out.push(['marcha',1,420]);
+  if(w>=9&&!hold){const n=Math.max(4,Math.min(10,(w===9?6:8)+adj/5*2)),h=w===9?30:40,F=['escalador','sent_alcance','jacks'];out.push(['marcha',1,420]);
     for(let i=0;i<n;i++){out.push([F[i%3],1,h]);out.push(['marcha',1,60])}}
   else{const cyc=w>=5?[['jacks',120],['escalador',40],['marcha',120]]:[['jacks',120],['marcha',120]];let rem=T*60-300,i=0;
     while(rem>=30){const [id,t]=cyc[i++%cyc.length],v=rem-t<30?rem:Math.min(t,rem);out.push([id,1,v]);rem-=v}}
