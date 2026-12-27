@@ -1,5 +1,6 @@
-const V='forja-v29',FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-180.png'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
+const V='forja-v30',FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-180.png','3d/h3d.js','3d/moves.js','3d/three.js','3d/GLTFLoader.js','3d/BufferGeometryUtils.js'],
+  BODY=['m','f'].flatMap(k=>[k+'.gltf',k+'h.gltf',k+'.jpg',k+'n.jpg']).map(f=>'3d/'+f);
+self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(u=>new Request(u,{cache:'reload'}))).then(()=>Promise.all(BODY.map(f=>c.add(f).catch(()=>{}))))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const q=e.request,u=new URL(q.url);if(q.method!=='GET'||u.origin!==location.origin)return;
   const page=q.mode==='navigate'||/\/(index\.html)?$/.test(u.pathname);
