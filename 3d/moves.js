@@ -14,6 +14,9 @@ const P1=plank(-15.5),P2=plank(-3.2),hz=shz(P1)-.02;
 const I1=plank(-34,-.95),I2=plank(-23.5,-.95),D1=plank(3.2,-.95,.64),D2=plank(17,-.95,.64),W1=plank(-68,-.05,.0865,.1,0),W2=plank(-59,-.05,.0865,.1,0);
 const wz=shz(W1)+.44,iz=shz(I1)+.02;
 export const E3={
+// escenas que no son ejercicios
+descanso:{m:[],c:[58,7],per:6,mood:'noche',p:{mat:[-.08],pillow:[-.72]},ext:[[0,1.25,-.3]],k:{A:{y:.125,z:0,t:180,hd:20,hy:-10,a:{D:[.93,.32,-.3],E:[-.72,.12,-.62],fist:.1},gl:{at:[.13,.1,.47],pole:[.05,1,.2]},gr:{at:[-.07,.56,.2],pole:[1,.3,.45],ft:-28}},B:{y:.128,z:0,t:180,tc:183,hd:19,hy:-10,a:{D:[.93,.32,-.3],E:[-.72,.12,-.62],fist:.1},gl:{at:[.13,.1,.47],pole:[.05,1,.2]},gr:{at:[-.07,.565,.2],pole:[1,.3,.45],ft:-36}}},seq:['A','B']},
+hecho:{m:[],c:[24,2],per:2.6,mood:'logro',k:{A:{hd:-10,sd:-2,g:{at:[.17,.0865,-.045],pole:[.3,0,1],fo:12},a:{D:[.72,.68,.06],E:[-.12,1,.04],fist:1}},B:{y:.93,hd:-14,sd:2,g:{at:[.17,.0865,-.045],pole:[.3,0,1],fo:12},a:{D:[.6,.8,.06],E:[-.02,1,.02],fist:1}}},seq:['A','B']},
 flex_pared:{m:['chest','_triceps','_shoulders'],c:[106,8],p:{wall:[wz+.075]},k:{A:{...W1,g:{at:[.1,.0865,-.05],pole:[0,0,1]},a:{at:[.24,1.27,wz],fl:1,fp:-90,fy:0,fist:0,pole:[.8,-.8,-.2]}},B:{...W2,hd:-8,g:{at:[.1,.105,-.05],ft:8,pole:[0,0,1]},a:{at:[.24,1.27,wz],fl:1,fp:-90,fy:0,fist:0,pole:[.8,-.8,-.4]}}},seq:['A','B']},
 flex_incl:{m:['chest','_triceps'],c:[62,10],p:{chair:[iz+.13,0,-90,.21]},k:{A:{...I1,hd:-10,a:flat(.19,iz,.53)},B:{...I2,hd:-14,a:flat(.19,iz,.53)}},seq:['A','B']},
 flex_rod:{m:['chest','_triceps','_shoulders'],c:[62,14],k:{A:{...kneel(-29,-.42),hd:-12,a:flat(.25,.42)},B:{...kneel(-7.5,-.42),hd:-18,a:flat(.25,.42)}},seq:['A','B']},

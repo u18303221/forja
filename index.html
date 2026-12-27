@@ -21,7 +21,9 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-html,body{margin:0;height:100%;-webkit-text-size-adjust:100%;background:var(--bg);color:var(--tx);
+html{height:100%;min-height:calc(100% + var(--sat))}
+body{min-height:100vh;min-height:100lvh}
+html,body{margin:0;-webkit-text-size-adjust:100%;background:var(--bg);color:var(--tx);
   font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.45;
   -webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
@@ -33,7 +35,7 @@ h3{font-size:13px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
 .num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
 .mut{color:var(--mut)} .small{font-size:14px}
 
-#view{padding:calc(var(--sat) + 22px) max(20px,var(--sar)) calc(var(--sab) + 104px) max(20px,var(--sal));max-width:1120px;margin:0 auto}
+#view{padding:calc(var(--sat) + 22px) max(20px,var(--sar)) calc(var(--sab) + 104px) max(20px,var(--sal));max-width:1120px;margin:0 auto;min-height:100vh;min-height:100lvh}
 .head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:20px}
 .head .eyebrow{font-size:13px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ac2);margin-bottom:6px}
 .sec{margin-top:30px}
@@ -100,7 +102,14 @@ nav button.on svg{stroke:var(--ac)}
 .peek{height:24px;margin-top:4px;font-size:15px;color:var(--mut);text-align:center}.peek b{color:var(--tx)}
 .today .stage.bleed{margin:0 -20px;border-radius:0;background:none;-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 74%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 74%,transparent)}
 .today .stage.bleed>*{aspect-ratio:375/300;max-height:37vh}
-.today.off .stage{opacity:.75}.today.off h1:first-child{margin-top:26px}
+.today.off .stage:not(.tall){opacity:.75}
+.today .stage.tall>*{aspect-ratio:375/340;max-height:41vh}
+.recap{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:2px 0 22px}
+.recap b{display:block;font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1.05}.recap span{font-size:15px;color:var(--mut)}
+.next{display:flex;align-items:center;gap:14px;padding-top:18px;border-top:1px solid var(--line)}
+.next svg{width:26px;height:26px;flex:none;fill:none;stroke:var(--ac);stroke-width:2.2;stroke-linecap:round}
+.next p{flex:1}.next p span{display:block;font-size:14px;color:var(--mut)}.next p b{font-size:18px}.next>span{color:var(--mut)}
+.today.off h1:first-child{margin-top:26px}
 .today h1{font-size:40px;letter-spacing:-.035em;margin-top:-20px;position:relative;text-wrap:balance}
 .today .meta{margin:6px 0 18px;font-size:17px;color:var(--mut)}
 .today>.btn{width:100%}.today>.btn+.btn{margin-top:10px}
@@ -361,8 +370,9 @@ function fig(ex,u,ghost){
   if(pr.bottle) s+=`<rect x="${f1(hn[0]-5.5)}" y="${f1(hn[1]-12)}" width="11" height="24" rx="4" fill="${C.propHi}" stroke="${C.bg}" stroke-width="2"/><rect x="${f1(hn[0]-3.6)}" y="${f1(hn[1]-9.5)}" width="2.2" height="19" rx="1.1" fill="#fff" opacity=".18"/>`+ci(hn,3.2,C.near);
   return s;
 }
+const SC={descanso:{name:'Una persona descansando',timed:1},hecho:{name:'Una persona celebrando',timed:1}},exOf=id=>EX[id]||SC[id];
 let M3='wait',H3=null,BK='',TH={};
-const svg=(id,anim)=>M3!=='off'?(anim?`<canvas data-anim="${id}" role="img" aria-label="${EX[id].name}"></canvas>`:`<img data-th="${id}" alt="" ${TH[id]?`src="${TH[id]}"`:''}>`):`<svg viewBox="0 -36 220 184" ${anim?`data-anim="${id}"`:''} role="img" aria-label="${EX[id].name}">${fig(EX[id],anim?0:(EX[id].tu??1))}</svg>`;
+const svg=(id,anim)=>M3!=='off'?(anim?`<canvas data-anim="${id}" role="img" aria-label="${exOf(id).name}"></canvas>`:`<img data-th="${id}" alt="" ${TH[id]?`src="${TH[id]}"`:''}>`):!EX[id]?'':`<svg viewBox="0 -36 220 184" ${anim?`data-anim="${id}"`:''} role="img" aria-label="${EX[id].name}">${fig(EX[id],anim?0:(EX[id].tu??1))}</svg>`;
 const stage=(id,anim,cls='')=>`<div class="stage ${cls}">${svg(id,anim)}</div>`;
 
 /* ================= EJERCICIOS ================= */
@@ -766,6 +776,10 @@ function dayInfo(i){const w=weekInfo(),d=w.days[i],ti=todayIdx(),cd=(S.cardio||[
   if(d.done)return['f',RT[se.r].name,1];if(cd)return['c','Cardio suave',1];
   if(d.plan){if(i<ti)return['f','Fuerza sin hacer',0];const n=w.days.slice(ti,i).filter(x=>x.plan&&!x.done).length;return['f',RT[CYCLE[(S.cycle+n)%CYCLE.length]].name,0]}
   if(cplan()[i])return['c','Cardio suave'+(kOpt()?', opcional':''),0];return i===6?['r','Descanso',0]:['a','Día libre',0]}
+/* resumen de la semana y lo que sigue */
+function recap(w){const ks=w.days.map(d=>d.k),ss=S.sessions.filter(x=>ks.includes(x.d)),cs=(S.cardio||[]).filter(d=>ks.includes(d)).length,m=ss.reduce((t,x)=>t+x.dur,0),nd=nextDay(),n=(v,t)=>`<div><b class="num">${v}</b><span>${t}</span></div>`;
+  return `<div class="recap">${n(`${w.count}/${goalN()}`,'fuerza')}${n(cs,'cardio')}${n(m,'minutos')}</div>
+  <div class="next">${wi('f')}<p><span>${nd[0].toUpperCase()+nd.slice(1)}</span><b>${RT[curKey()].name}</b></p><span class="num">${estMin(routine(curKey()))} min</span></div>`}
 function vHoy(){
   const k0=curKey(),w=weekInfo(),ti=todayIdx(),cp=cplan(),kd=routine('K');
   const owed=w.days.slice(0,ti).filter(d=>d.plan&&d.k>=(S.since||dkey())).length;
@@ -774,7 +788,7 @@ function vHoy(){
   const main=[...new Set(items.filter((it,i)=>!isWarm(it,i)).map(it=>it[0]))],nd=nextDay(),nx=`${nd[0].toUpperCase()+nd.slice(1)}: ${RT[k0].name.toLowerCase()}`;
   const grp=[];if(ck)items.forEach(it=>{const g=grp.find(x=>x[0]===it[0]);g?g[1]+=it[2]:grp.push([it[0],it[2]])});
   const H={go:RT[k].name,catch:RT[k].name,cardio:'Cardio suave',done:'Hecho por hoy',rest:ti===6?'Hoy descansas':cardioToday()?'Cardio hecho':'Día libre'}[st];
-  const meta=on?`${est} min · ${ck?grp.length+' movimientos':items.length+' ejercicios'}${st==='catch'?' · pendiente de esta semana':ck&&kOpt()?' · opcional':''}`:nx;
+  const meta=st==='rest'&&ti===6?'El músculo crece mientras duermes.':st==='done'?'Buen trabajo.':on?`${est} min · ${ck?grp.length+' movimientos':items.length+' ejercicios'}${st==='catch'?' · pendiente de esta semana':ck&&kOpt()?' · opcional':''}`:nx;
   const pk=peek!=null&&peek!==ti?peek:null,pi=pk!=null?dayInfo(pk):null,br=breaksToday();
   if(gp){const sw=softWeek(gp),nw=gp>=21||sw===1,A=`<button class="btn ${nw?'pri':''} xl" data-act="gapNew">Empezar de nuevo</button>`,B=sw===1?'':`<button class="btn ${nw?'':'pri'} xl" data-act="gapSoft">Seguir en la semana ${sw}</button>`;
     return `<div class="top"><span id="clock">${nowTxt()}</span></div><section class="today">${stage('sentadilla',true,'bleed')}<h1>Qué bueno verte</h1><p class="meta">Llevas ${gp} días sin entrenar. ${nw?'Te recomiendo volver a la semana 1 para no lesionarte.':'Te recomiendo seguir un poco más suave.'}</p>${nw?A+B:B+A}<p class="small mut" style="margin-top:14px">Tu historial y tu peso se conservan.</p></section>`}
@@ -783,9 +797,10 @@ function vHoy(){
   <div class="strip" role="group" aria-label="Tu semana">${w.days.map((d,i)=>{const[y,n,ok]=dayInfo(i);return`<button class="d y-${y} ${ok?'ok':''} ${i===ti?'today':''} ${i<ti&&!ok?'past':''} ${i===pk?'pk':''}" data-act="peek" data-v="${i}" aria-label="${DAYN[i].replace('el ','')}: ${n}${ok?', hecho':''}"><i>${wi(ok?'ok':y)}</i>${'LMXJVSD'[i]}</button>`}).join('')}</div>
   <p class="peek ${pi?'on':''}" aria-live="polite">${pi?`<b>${DAY3[pk]}</b> ${pi[1]}${pi[2]?' · hecho':''}`:''}</p>
   <div class="two-col"><section class="today ${on?'':'off'}">
-    ${on?stage(main[0],true,'bleed').replace('<canvas ',`<canvas data-list="${main.join()}" `):ti===6?'':stage('sentadilla',true,'bleed')}
+    ${on?stage(main[0],true,'bleed').replace('<canvas ',`<canvas data-list="${main.join()}" `):stage(st==='done'?'hecho':ti===6?'descanso':'sentadilla',true,'bleed'+(ti===6||st==='done'?' tall':''))}
     <h1>${H}</h1><p class="meta num">${meta}</p>
     ${on?`<button class="btn pri xl" data-act="${ck?'cardio':'start'}"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>${ck?'Empezar cardio':'Empezar'}</button>`:ti===6?'':`<button class="btn xl" data-act="break">Pausa activa · 2 min</button>`}
+    ${st==='done'||(st==='rest'&&ti===6)?recap(w):''}
     ${S.note?`<div class="coach"><p>${S.note}</p><button class="btn sm" data-act="noteOk">Vale</button></div>`:''}
   </section><section>
     ${on?`<div class="sec"><h2>${ck?'Sin parar, a ritmo de poder hablar':'Lo que vas a hacer'}</h2><div class="rows">${ck?grp.map(([id,t])=>row(id,EX[id].name+(id==='jacks'&&S.pw<=8?' sin salto':''),'',t>=60?Math.round(t/60)+' min':t+' s')).join(''):items.map(it=>row(it[0],EX[it[0]].name,LOADED[it[0]]?loadTxt(it[0]):'',`${it[1]} × ${EX[it[0]].timed?it[2]+' s':it[2]}`,dl[it[0]]||(EX[it[0]].side?'por lado':''),!!dl[it[0]])).join('')}</div>
@@ -979,7 +994,7 @@ const thU=id=>H3.cyc(id)?(H3.defs[id].seq.length===4?.25:0):1;
 function thumbs(){if(M3!=='on'||thQ)return;const im=[...document.querySelectorAll('img[data-th]:not([src])')].find(i=>i.isConnected);if(!im)return;const id=im.dataset.th;
   if(!TH[id]){const c=document.createElement('canvas');c.width=330;c.height=276;c.getContext('2d').drawImage(H3.render(id,thU(id),330,276),0,0);TH[id]=c.toDataURL('image/jpeg',.85)}
   document.querySelectorAll(`img[data-th="${id}"]`).forEach(i=>i.src=TH[id]);thQ=setTimeout(()=>{thQ=0;thumbs()},8)}
-function draw3(el,ts){const id=el.dataset.anim,ex=EX[id],w=Math.min(900,Math.round(el.clientWidth*Math.min(2,devicePixelRatio||1))),h=Math.round(w*(el.clientHeight/el.clientWidth||184/220));if(w<2||h<2)return;if(el.width!==w||el.height!==h){el.width=w;el.height=h}
+function draw3(el,ts){const id=el.dataset.anim,ex=exOf(id),w=Math.min(900,Math.round(el.clientWidth*Math.min(2,devicePixelRatio||1))),h=Math.round(w*(el.clientHeight/el.clientWidth||184/220));if(w<2||h<2)return;if(el.width!==w||el.height!==h){el.width=w;el.height=h}
   const per=(H3.period(id)?H3.period(id)*1000:periodOf(ex))*(reduce?2:1),p=(ts%per)/per;let u=H3.cyc(id)?p:STRENGTH(ex)?waveS(p,ex.ecc):wave(p);
   el.getContext('2d').drawImage(H3.render(id,u,w,h),0,0)}
 function mountAnims(){const top=$('#sheet').classList.contains('on')?$('#sheet'):$('#player').classList.contains('on')?$('#player'):$('#view');anims=[...top.querySelectorAll('[data-anim]')];thumbs();if(anims.length&&!raf)raf=requestAnimationFrame(frame)}
