@@ -1,0 +1,24 @@
+name: Mantener activo el servidor
+on:
+  schedule:
+    - cron: '17 11 * * 1,4'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  visita:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Consultar la base de datos
+        env:
+          URL: https://nhldxpngnrsffovdjlkq.supabase.co
+          KEY: sb_publishable_oX86b1gvIsl1Ik77t4v15w_O3XqNYbx
+        run: |
+          for i in 1 2 3; do
+            code=$(curl -s -m 20 -o /dev/null -w '%{http_code}' -H "apikey: $KEY" "$URL/rest/v1/forja_state?select=ts&limit=1" || true)
+            echo "Intento $i: $code"
+            case "$code" in 200|401|403) exit 0;; esac
+            sleep 20
+          done
+          echo "::error::El servidor de Forja no responde. Revisa si Supabase lo pausó."
+          exit 1
