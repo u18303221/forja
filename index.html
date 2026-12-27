@@ -530,21 +530,21 @@ const GROUPS=[['todos','Todos'],['pecho','Pecho'],['espalda','Espalda'],['hombro
 /* ================= RUTINAS ================= */
 const RT={
 A:{name:'Pecho y brazos',focus:'Empuje',desc:'Pecho firme, hombros y tríceps.',lv:{
- 1:[['marcha',1,40],['flex_pared',3,10],['flex_incl',2,6],['press',3,10],['press_suelo',2,10,4],['curl',2,10,2],['elev_front',2,10,3]],
- 2:[['marcha',1,60],['flex_incl',3,10],['flex_rod',3,8],['press_suelo',3,12,2],['press',3,12],['fondos',2,8,3],['patada',2,10,4],['curl',3,12]],
- 3:[['sent_alcance',1,60],['flex',3,8],['flex_decl',2,6],['press_suelo',3,14,2],['pike',3,8,3],['fondos',3,10],['flex_diam',2,6,4],['patada',3,12]]}},
+ 1:[['marcha',1,60],['flex_pared',3,14],['flex_incl',3,8],['press',3,12],['curl',3,12],['elev_front',2,12,2],['press_suelo',3,12,3]],
+ 2:[['marcha',1,60],['flex_incl',3,12],['flex_rod',3,10],['press_suelo',3,14,2],['press',3,12],['fondos',2,8,3],['patada',2,12,4],['curl',3,12]],
+ 3:[['sent_alcance',1,60],['flex',3,10],['flex_decl',2,8],['press_suelo',3,15,2],['pike',3,8,3],['fondos',3,10],['flex_diam',2,8,4],['patada',3,14]]}},
 B:{name:'Piernas y core',focus:'Tren inferior',desc:'El día que más calorías gasta.',lv:{
- 1:[['marcha',1,40],['sentadilla',3,10],['puente',3,12],['talones',2,15,2],['crunch',3,10],['birddog',2,6,3],['deadbug',2,6,4]],
- 2:[['marcha',1,60],['sentadilla',3,15],['zancada',3,8],['puente',3,15],['wallsit',2,30,2],['rueda',2,6,3],['deadbug',2,8,4],['escalador',3,20]],
- 3:[['marcha',1,60],['sentadilla',3,20],['zancada',3,12],['peso_muerto',2,12,4],['wallsit',3,45,2],['puente',2,15],['rueda',3,8,2],['escalador',3,30]]}},
+ 1:[['marcha',1,60],['sentadilla',3,14],['puente',3,15],['talones',3,15],['crunch',3,12],['birddog',2,8,2],['deadbug',2,8,3]],
+ 2:[['marcha',1,60],['sentadilla',3,18],['zancada',3,9],['puente',3,16],['wallsit',2,35,2],['rueda',2,7,3],['deadbug',2,8,4],['escalador',3,25]],
+ 3:[['marcha',1,60],['sentadilla',3,20],['zancada',3,11],['peso_muerto',2,14,4],['wallsit',2,45,2],['puente',2,18],['rueda',3,8,2],['escalador',3,30]]}},
 C:{name:'Espalda y postura',focus:'Tirón',desc:'Abre los hombros y endereza la espalda.',lv:{
- 1:[['marcha',1,40],['remo',3,10],['superman',3,8],['flex_pared',2,12],['birddog',2,6,2],['curl',2,10,3],['angel',2,10,4]],
- 2:[['marcha',1,60],['remo',4,12],['peso_muerto',3,10,4],['superman',3,10],['flex_incl',3,10],['curl',3,12,2],['angel',2,12,3],['plancha',3,30]],
- 3:[['sent_alcance',1,60],['remo',4,15],['peso_muerto',3,12],['flex',3,8],['curl',4,12,2],['pike',2,8,3],['elev_front',2,10,4],['plancha_toque',3,8]]}},
+ 1:[['marcha',1,60],['remo',3,12],['superman',3,10],['flex_pared',3,12],['birddog',2,8],['curl',3,12,2],['angel',2,12,3]],
+ 2:[['marcha',1,60],['remo',4,12],['peso_muerto',3,12,4],['superman',3,11],['flex_incl',3,11],['curl',3,12,2],['angel',2,12,3],['plancha',3,35]],
+ 3:[['sent_alcance',1,60],['remo',4,14],['peso_muerto',3,13],['flex',3,9],['curl',3,13,2],['pike',2,8,3],['elev_front',2,12,4],['plancha_toque',3,8]]}},
 D:{name:'Cuerpo completo',focus:'Quema',desc:'Todo el cuerpo a buen ritmo.',lv:{
- 1:[['marcha',1,40],['sentadilla',3,10],['flex_pared',3,10],['puente',3,10],['jacks',3,30,3],['crunch',2,10,2],['elev_front',2,10,4]],
- 2:[['marcha',1,60],['sentadilla',3,15],['flex_rod',3,8],['escalador',3,20],['remo',3,12],['jacks',3,40,3],['bicicleta',2,10,2],['elev_front',2,12,4]],
- 3:[['sent_alcance',1,60],['zancada',3,12],['flex',3,8],['escalador',3,30],['remo',3,15,3],['flex_decl',2,6],['deadbug',2,8,4],['plancha',3,45,2]]}}
+ 1:[['marcha',1,60],['sentadilla',3,14],['flex_pared',3,12],['puente',3,14],['crunch',3,12],['jacks',3,30,2],['elev_front',2,12,3]],
+ 2:[['marcha',1,60],['sentadilla',3,16],['flex_rod',3,9],['escalador',3,25],['remo',3,13],['jacks',3,40,3],['bicicleta',2,10,2],['elev_front',2,12,4]],
+ 3:[['sent_alcance',1,60],['zancada',3,11],['flex',3,9],['escalador',3,30],['remo',3,15,3],['flex_decl',2,8],['deadbug',2,9,4],['plancha',3,45,2]]}}
 };
 const CYCLE=['A','B','C','D'];
 {const x=[['sentadilla',1,10],['flex_pared',1,10],['talones',1,15]];RT.P={name:'Pausa activa',focus:'Trabajo',desc:'',lv:{1:x,2:x,3:x}}}
@@ -566,8 +566,8 @@ const LEVELS={1:['Inicio','Vuelvo a moverme o empiezo de cero'],2:['Base','Hago 
 /* ================= ESTADO ================= */
 /* ================= MOTOR DE 12 SEMANAS ================= */
 const W=(lv,ds,p,rest)=>({lv,ds,p,rest});
-const WK=[null,W(1,'all',80,60),W(1,'half',80,60),W(1,'none',80,50),W(1,'none',100,45),W(2,'all',80,60),W(2,'half',80,60),W(2,'none',80,50),W(2,'none',100,45),W(3,'all',80,60),W(3,'half',80,60),W(3,'none',80,50),W(3,'none',100,45)];
-const WK_HOLD={9:W(2,'none',110,45),10:W(2,'none',115,45),11:W(2,'none',120,40),12:W(2,'none',125,40)};
+const WK=[null,...[1,2,3].flatMap(l=>[W(l,'half',l===1?85:90,60),W(l,'none',100,60),W(l,'none',110,50),W(l,'none',120,45)])];
+const WK_HOLD={9:W(2,'none',125,45),10:W(2,'none',130,45),11:W(2,'none',135,40),12:W(2,'none',140,40)};
 const cfg=w=>(S.hold&&w>=9)?WK_HOLD[w]:WK[w];
 const lv=()=>cfg(S.pw).lv;
 const FOCUS=[null,'despertar el cuerpo','sumar series','todas las series','rutina completa','movimientos nuevos, semana suave','sumar series','todas las series','base completa y test de flexiones','flexión clásica, semana suave','sumar series','todas las series','semana cumbre'];
@@ -579,7 +579,7 @@ const need=()=>tDays();
 const cplan=()=>CPLAN[phaseKey()===3&&S.pw>=3?33:phaseKey()];
 const kOpt=()=>S.pw<=2;
 const isWarm=(it,i)=>i===0&&it[1]===1;
-const capOf=id=>['fondos','flex_decl','pike','flex_diam'].includes(id)?10:['flex_pared','flex_incl','flex_rod','flex'].includes(id)?15:['superman','elev_piernas','rueda'].includes(id)?12:EX[id].side?12:EX[id].timed?60:['sentadilla','puente','talones'].includes(id)?20:16;
+const capOf=id=>['fondos','flex_decl','pike','flex_diam'].includes(id)?14:['superman','elev_piernas','rueda'].includes(id)||EX[id].side?15:EX[id].timed?60:['sentadilla','puente','talones'].includes(id)?25:20;
 function modifier(week,items,i,bonus=0,ease=false){
   const [id,st,v]=items[i],c=cfg(week),t=EX[id].timed;
   if(isWarm(items[i],i))return [id,1,v];
@@ -647,12 +647,12 @@ function closeWeek(o,pass){
       else m='Seguimos subiendo poco a poco. Repetimos el test la semana que viene.'}
     let jump=false;if(easy&&!gateDue()&&next===from+1&&from!==4){const cap=from<8?8:12;if(from+2<=cap){next=from+2;jump=true;S.bonus=b0}}
     if(next>12){next=9;m=S.hold?'Vuelta completa en Base+. Empezamos otra vuelta un poco más suave y te vuelvo a preguntar por las flexiones la semana que viene.':`Ciclo completado: ${S.sessions.length} sesiones. Hazte una foto y mídete la cintura para comparar. Empieza otra vuelta, con una semana suave.`}
-    S.pw=next;S.rep=0;if(cfg(S.pw).ds==='all')S.bonus=0;if(next===5||next===9||next<from)S.xb={};
+    S.pw=next;S.rep=0;if(cfg(S.pw).ds==='half')S.bonus=0;if(next===5||next===9||next<from)S.xb={};
     if(jump)m=`Toda la semana te resultó fácil: me salto una. Pasas a la semana ${next}.${next===5?' Ahora son 4 días de fuerza (se suma el viernes).':''}`;
     if(!m)m=from===1?'Primera semana hecha.':next===5?'Ejercicios nuevos y 4 días de fuerza: se suma el viernes.':`Semana ${from} superada. Pasas a la semana ${next}: ${focus()}.`;
     if(next===from+1||jump){const u=x=>new Set(CYCLE.flatMap(k=>routine(k,x).map(i=>i[0]))),a=u(from),ad=[...u(S.pw)].filter(id=>!a.has(id)).map(id=>EX[id].name.toLowerCase());
       if(ad.length)m+=` Nuevos: ${ad.slice(0,3).join(', ')}${ad.length>3?` y ${ad.length-3} más`:''}.`}
-    if(easy&&S.bonus>b0&&cfg(S.pw).ds!=='all')m+=' Te subo una repetición más.'}
+    if(easy&&S.bonus>b0&&cfg(S.pw).ds!=='half')m+=' Te subo una repetición más.'}
   S.ws=[];S.note=m}
 const lastDay=()=>[...S.sessions.slice(-1).map(x=>x.d),...(S.cardio||[]).slice(-1)].sort().pop();
 function restartPlan(msg){Object.assign(S,{pw:1,ws:[],rep:0,bonus:0,ease:false,hold:false,xb:{},kAdj:0,lc:{},load:{},cycle:0,since:dkey(),gapFor:lastDay()||null,note:msg});save()}
