@@ -688,7 +688,7 @@ const appUrl=()=>location.origin+location.pathname;
 const MK='forja.oauth',escH=t=>String(t||'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 async function login(){
   try{const r=await fetch(SB.url+'/auth/v1/settings',{headers:{apikey:SB.key}}),j=await r.json();
-    if(!(j.external&&j.external.google)){syncMsg='El inicio con Google todavía no está activado en el servidor.';return false}}catch(e){syncMsg='Necesitas internet para entrar con Google.';return false}
+    if(!(j.external&&j.external.google)){syncMsg='El inicio con Google todavía no está activado en el servidor.';return false}}catch(e){syncMsg=navigator.onLine?'El servidor de cuentas no responde ahora. Prueba en unos minutos; tus datos siguen en este teléfono.':'No hay internet. Conéctate y vuelve a intentarlo.';return false}
   try{localStorage.setItem(MK,String(Date.now()))}catch(e){}
   location.href=SB.url+'/auth/v1/authorize?provider=google&prompt=select_account&redirect_to='+encodeURIComponent(appUrl());return true}
 async function useSession(at,rt,exp){setAuth({at,rt,exp});
