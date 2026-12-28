@@ -53,6 +53,14 @@ rueda:{m:['abs','_shoulders'],c:[66,12],p:{wheel:1},k:{A:{y:.515,z:.03,t:-15,hd:
 escalador:{m:['abs','thighs','_shoulders'],c:[64,12],cyc:1,mv:1,per:1.5,k:(p=>{const q={...p,y:p.y+.07,t:-9,hd:-10,a:{...flat(.19,hz-.02),pole:[.2,0,-1]}},st={at:[.09,.18,-.9],ft:62,pole:[.1,-.4,1],arc:.05};return{N:{...q,g:st},B:{...q,gl:{u:18,s:150,ft:118,arc:.05},gr:st}}})(P1),seq:['N','B','N','~B']},
 marcha:{m:['thighs','_abs'],c:[50,8],cyc:1,mv:1,per:1.3,k:{N:{a:{f:5,o:10,e:80,w:-6,fist:.8}},B:{al:{f:-34,o:9,e:82,w:0,fist:.8},ar:{f:48,o:8,e:88,w:-8,fist:.8},gl:{u:2,s:96,ft:30},gr:ft,x:-.02}},seq:['N','B','N','~B']},
 rodilla_codo:{m:['abs','_thighs'],c:[25,6],cyc:1,mv:1,per:2.2,k:{N:{tc:-87,a:guard},B:{x:-.05,y:.945,t:-96,tc:-59,tw:42,sd:8,ptw:-10,hd:-15,hy:-26,ar:{f:66,o:-10,e:125,w:-18,fist:.9},al:{f:-28,o:20,e:75,w:-5,fist:.9},gl:{u:-29,s:79,o:-12,ft:36},gr:ft}},seq:['N','B','N','~B']},
+// mancuernas y bandas (dbv = una mancuerna vertical; band: h manos, f manos y pies, k piernas)
+goblet:{m:['thighs','glutes'],c:[44,8],p:{dbv:1},k:(g=>({A:{g:{...g,pole:[.3,0,1]},a:{at:[.05,1.27,.2],pole:[.5,-1,.1],fist:.5}},B:{y:.50,z:-.23,t:-58,hd:-18,g:{...g,pole:[.42,0,1]},a:{at:[.05,.83,.25],pole:[.5,-1,.1],fist:.5}}}))({at:[.17,.0865,-.045],fo:14}),seq:['A','B']},
+elev_lat:{m:['shoulders'],c:[20,8],p:{bottle:1},k:{A:{a:{f:5,o:9,e:10,w:0,fist:.85}},B:{a:{f:9,o:84,e:10,w:0,fist:.85}}},seq:['A','B']},
+tri_sobre:{m:['triceps'],c:[62,8],p:{dbv:1},k:{A:{a:{at:[.05,1.52,-.19],pole:[.35,1,.5],fist:.5}},B:{hd:-3,a:{at:[.05,1.98,-.03],pole:[.6,.2,1],fist:.5}}},seq:['A','B']},
+apertura_banda:{m:['back','_shoulders'],c:[30,10],p:{band:'h'},k:{A:{a:{D:[.06,-.04,1],E:[.02,-.02,1],fist:.9}},B:{tc:-93,a:{D:[1,-.04,.2],E:[1,-.02,.16],fist:.9}}},seq:['A','B']},
+jalon_banda:{m:['back','_biceps'],c:[26,8],p:{band:'h'},k:{A:{hd:-4,a:{D:[.32,1,.12],E:[.22,1,.1],fist:.9}},B:{tc:-94,a:{D:[.78,-.5,.2],E:[.55,.38,.76],fist:.9}}},seq:['A','B']},
+remo_banda:{m:['back','_biceps'],c:[58,12],p:{band:'f'},k:(g=>({A:{y:.05,z:0,t:-86,g,a:{at:[.12,.42,.47],pole:[.4,-.2,-1],fist:.9}},B:{y:.05,z:0,t:-92,g,a:{at:[.2,.34,.12],pole:[.4,.1,-1],fist:.9}}}))({u:-7,s:4,ft:-72,o:4}),seq:['A','B']},
+paso_lateral:{m:['glutes','_thighs'],c:[14,8],cyc:1,mv:.8,per:3.6,p:{band:'k'},k:{N:{y:.87,z:-.07,t:-76,hd:-10,a:guard,g:{at:[.15,.0865,-.045],pole:[.12,0,1]}},B:{x:.09,y:.84,z:-.08,t:-75,hd:-10,a:guard,gl:{at:[.42,.0865,-.045],pole:[.5,0,1],arc:.05},gr:{at:[.15,.0865,-.045],pole:[.2,0,1]}}},seq:['N','B','N','~B']},
 // movilidad y estiramientos
 circ_brazos:{m:['_shoulders'],c:[28,8],cyc:1,mv:1,per:2.8,k:{A:{a:{D:[1,.28,.1],E:[1,.28,.1],fist:.1}},B:{a:{D:[1,0,-.28],E:[1,0,-.28],fist:.1}},C:{a:{D:[1,-.28,0],E:[1,-.28,0],fist:.1}},D:{a:{D:[1,0,.3],E:[1,0,.3],fist:.1}}},seq:['A','B','C','D']},
 gato:{m:['_back','_abs'],c:[76,8],per:4.6,k:{A:{...quad,y:.5,t:4,tc:-20,hd:12},B:{...quad,y:.5,t:-34,tc:15,hd:-44}},seq:['A','B']},
