@@ -14,7 +14,7 @@ function strength(id){let h=hist(id);if(LOADED[id]&&LOADED[id][0]==='r'&&h.lengt
 const doneIds=()=>[...new Set(S.sessions.flatMap(s=>(s.ex||[]).map(e=>e[0])))].filter(id=>EX[id]);
 function strengthAll(days=42){const f=since(days),l=doneIds().filter(id=>!EX[id].timed).map(id=>strength(id).filter(x=>x[0]>=f)).filter(h=>h.length>=3).map(h=>(h[h.length-1][1]/h[0][1]-1)*100).sort((a,b)=>a-b);return l.length?{pct:Math.round(l[l.length>>1]),n:l.length}:null}
 /* sesiones hechas y previstas en las últimas semanas cerradas */
-function adher(n=4){const f=S.sessions[0];if(!f)return null;const a=dkey(monday(noon(f.d>(S.since||'')?f.d:S.since))),w=weeks().slice(0,7).filter(x=>x[0]>=a).slice(-n);if(!w.length)return null;const g=daysOf(S.pw);return{done:w.reduce((t,x)=>t+Math.min(g,x[1]),0),plan:g*w.length,weeks:w.length}}
+function adher(n=4){const f=S.sessions[0];if(!f)return null;const a=dkey(monday(noon(f.d>(S.since||'')?f.d:S.since))),w=weeks().slice(0,7).filter(x=>x[0]>=a&&x[0]>=(S.dsince||'')).slice(-n);if(!w.length)return null;const g=daysOf(S.pw);return{done:w.reduce((t,x)=>t+Math.min(g,x[1]),0),plan:g*w.length,weeks:w.length}}
 const eaten=d=>sum(((S.fl||{})[d]||[]).map(x=>({k:x[2],p:x[3],f:x[4],c:x[5]})));
 /* días con registro completo: al menos la mitad de las calorías; hoy no cuenta */
 function foodAvg(n=7){const T=targets();if(!T)return null;const l=Object.keys(S.fl||{}).filter(d=>d>=since(n)&&d<dkey()).map(eaten).filter(e=>e.k>=T.kcal*.5);if(!l.length)return{n:0};const t=sum(l);return{n:l.length,k:t.k/l.length,p:t.p/l.length}}
@@ -56,7 +56,7 @@ function applyAdvice(id){const a=advice().find(x=>x.id===id);if(!a)return;const[
   if(k==='kcal'){S.tj=[...(S.tj||[]),{d:dkey(),k:+v,why:a.why}].slice(-20)}
   else if(k==='down'||k==='up'){S.load={...S.load,[v]:stepLoad(v,k==='up'?1:-1)};S.xb={...S.xb,[v]:0}}
   else if(k==='easy')S.swap[v]=true;else if(k==='reps')S.xb={...S.xb,[v]:Math.min(6,((S.xb||{})[v]||0)+2)};
-  else if(k==='days'){S.ev={...S.ev,days:daysOf(S.pw)-1};S.ws=[];S.cycle=0;delete S.md}
+  else if(k==='days'){S.ev={...S.ev,days:daysOf(S.pw)-1};S.ws=[];S.cycle=0;S.dsince=dkey();delete S.md}
   S.adv={...S.adv,[id]:dkey()};save();render()}
 const advCard=(a,big)=>`<div class="adv"><p><b>${a.t}</b><span>${a.why}</span></p><div>${a.lb?`<button class="btn pri sm" data-act="advOk" data-v="${a.id}">${a.lb}</button>`:''}<button class="btn sm" data-act="advNo" data-v="${a.id}">${a.lb?'Ahora no':'Vale'}</button></div></div>`;
 
@@ -96,6 +96,6 @@ function verdict(){const ws=waistS(),st=strengthAll(),wk=weekly(S.weights,x=>x.k
   const t=good.length?`Vas bien: ${good.join(' y ')}${dw!==null&&dw>-.3?', aunque el peso se mueva poco':''}.`:dc===null||!st?'Con dos medidas de cintura y tres sesiones por ejercicio te digo cómo vas.':'Aún sin cambios claros en cintura ni fuerza.';
   return`<div class="card"><div class="vs">${c(dc===null?'—':sg1(dc)+' cm','cintura')}${c(st?`${st.pct>0?'+':''}${st.pct} %`:'—','fuerza, 6 semanas')}${c(dw===null?'—':sg1(dw)+' kg','peso, promedio semanal')}${c(A?`${A.done} de ${A.plan}`:'—','sesiones, 4 semanas')}</div><p style="margin-top:16px">${t}</p></div>`}
 /* cambio a superior/inferior en datos anteriores; no altera la fecha de guardado */
-function migr(){if(!S.setup||!S.ev||S.split||P)return;S.split=1;if(daysOf(S.pw)>=4){const w=weekInfo(),t=todayIdx();S.cycle=plan().slice(0,t+(w.days[t].done?1:0)).filter(Boolean).length%4;S.note='Ahora entrenas 4 días: lunes y jueves tren superior, martes y sábado tren inferior.'}store();render()}
+function migr(){if(!S.setup||!S.ev||S.split||P)return;S.split=1;if(daysOf(S.pw)>=4){S.dsince=dkey();const w=weekInfo(),t=todayIdx();S.cycle=plan().slice(0,t+(w.days[t].done?1:0)).filter(Boolean).length%4;S.note='Ahora entrenas 4 días: lunes y jueves tren superior, martes y sábado tren inferior.'}store();render()}
 document.addEventListener('change',e=>{const t=e.target,k=t.dataset.sel;if(k==='hr'||k==='bed'){if(QZ){QZ.a[k]=+t.value;return}S[k]=+t.value;save();render()}else if(k==='fa')faTxt()});
 document.addEventListener('input',e=>{if('fag'in e.target.dataset)faTxt()});

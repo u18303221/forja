@@ -18,7 +18,7 @@ function muscles(){const P=volPlan(),D=volDone(),[lo,hi]=VOL[cfg(S.pw).lv];
 function repHist(){const o={};for(const s of S.sessions)for(const[id,,l]of s.ex||[]){if(!l.length||!EX[id])continue;(o[id]=o[id]||[]).push([s.d,Math.round(l.reduce((a,b)=>a+b,0)/l.length*10)/10])}return o}
 const MED={cintura:['waist','Cintura','A la altura del ombligo.'],cadera:['hip','Cadera','En la parte más ancha.'],brazo:['arm','Brazo','Relajado, a media altura.']};
 function vProg(){const ss=S.sessions,n=ss.length,min=ss.reduce((t,s)=>t+s.dur,0),W=S.weights,a=W[0],z=W[W.length-1],df=W.length>1?z.kg-a.kg:null,R=repHist(),rk=Object.keys(R).filter(k=>R[k].length>1);if(!rk.includes(exSel))exSel=rk[0]||'';
-  const wk=weeks(),fst=ss.length?dkey(monday(new Date(ss[0].d+'T12:00'))):'',act=wk.slice(0,7).filter(x=>fst&&x[0]>=fst),pl=act.length*daysOf(S.pw),ok=act.reduce((t,x)=>t+Math.min(x[1],daysOf(S.pw)),0);
+  const ad=adher(7),pl=ad?ad.plan:0,ok=ad?ad.done:0;
   const M=S[MED[medSel][0]]||[],ml=M[M.length-1],empty=t=>`<p class="mut small" style="margin-top:12px">${t}</p>`,ups=Object.keys(LOADED).filter(id=>(S.load||{})[id]>LOADED[id][1]);
   return`<h1>Progreso</h1><div class="recap" style="margin:18px 0 24px"><div><b class="num">${n}</b><span>${n===1?'sesión':'sesiones'}</span></div><div><b class="num">${min>=600?fk(Math.round(min/6)/10):min}</b><span>${min>=600?'horas':'minutos'}</span></div><div><b class="num">${pl?Math.round(ok/pl*100)+' %':streakWeeks()}</b><span>${pl?'cumplido':streakWeeks()===1?'semana seguida':'semanas seguidas'}</span></div></div>
   ${verdict()}${advice().map(a=>advCard(a)).join('')}

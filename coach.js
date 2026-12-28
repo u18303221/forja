@@ -55,7 +55,7 @@ const phKey=w=>(w>=9&&!S.hold)?5:w>=5?4:3;
 const daysOf=w=>S.ev?Math.min(maxD(),care(S.ev)?3:4):phKey(w)===3?3:4;
 const tplOf=w=>daysOf(w)>=4?T4:T3;
 const cyc=(w=S.pw)=>Object.keys(tplOf(w));
-const rt=k=>k==='P'||k==='K'?RT[k]:tplOf(S.pw)[k]||tplOf(S.pw).A;
+const rt=k=>RT[k]?RT[k]:tplOf(S.pw)[k]||tplOf(S.pw).A;
 
 /* ================= MATERIAL, MOLESTIAS Y VARIANTES ================= */
 const has=g=>!S.ev||!S.ev.gear||S.ev.gear.includes(g);
@@ -102,7 +102,7 @@ const warm=(k,m)=>{const t=rt(k),a=[['marcha',1,60,'w'],['circ_brazos',1,30,'w']
 const cool=(k,m)=>{const t=rt(k);if(m==='x')return t.up?[['est_pecho',1,30,'c']]:[['est_isquios',1,30,'c']];
   return(t.up?['est_pecho','nino']:t.lo?['est_cuad','est_isquios','est_gemelo','nino']:['est_pecho','est_cuad','est_isquios','nino']).map(id=>[id,1,EX[id].side?40:30,'c'])};
 function session(k,mode=modeToday()){
-  const rest=restOf(mode),wu=warm(k,mode),cd=cool(k,mode);let m=routine(k).map(x=>x.slice()),cut=0,held=[];
+  let rest=restOf(mode);const wu=warm(k,mode),cd=cool(k,mode);let m=routine(k).map(x=>x.slice()),cut=0,held=[];
   const tot=()=>durOf([...wu,...m,...cd],rest).total/60;
   if(mode==='x'){m=m.slice(0,5).map(x=>[x[0],2,x[2]]);while(tot()>20&&m.length>3){m.pop();cut=1}}
   else{
@@ -110,13 +110,14 @@ function session(k,mode=modeToday()){
     const lim=MODES[mode][1];while(tot()>lim){cut=1;const i=m.map(x=>x[1]>2).lastIndexOf(true);if(i>=3||(m.length<=5&&i>=0))m[i][1]--;else if(m.length>5)m.pop();else break}}
   /* tope semanal por músculo, contando lo ya hecho */
   const done=volDone(),max=VOL[cfg(S.pw).lv][1],fill=[],pr=id=>(MUSC[id]||'').split(' ').filter(q=>q[0]!=='_');
-  /* superior/inferior: de 35 a 40 min con más series útiles, primero donde hay menos */
-  if(mode==='n'&&daysOf(S.pw)>=4&&!(S.deN>0)){const vp=volPlan(),add={};while(tot()<35){const c=m.filter(x=>x[1]<4&&!pr(x[0]).some(q=>(vp[q]||0)+(add[q]||0)>=max)).sort((a,b)=>a[1]-b[1])[0];if(!c)break;c[1]++;fill.push(c[0]);pr(c[0]).forEach(q=>add[q]=(add[q]||0)+1);if(tot()>40){c[1]--;fill.pop();break}}}
   for(const x of m){const p=(MUSC[x[0]]||'').split(' ').filter(q=>q[0]!=='_');const v=volOf(m);if(x[1]>2&&p.some(q=>(done[q]||0)+(v[q]||0)>max)){x[1]--;held.push(x[0])}}
+  /* superior/inferior: de 35 a 40 min con series útiles (3 como máximo) y después con más descanso */
+  if(mode==='n'&&daysOf(S.pw)>=4&&!(S.deN>0)){const vp=volPlan();while(tot()<35){const v=volOf(m),r=volOf(routine(k)),c=m.filter(x=>x[1]<3&&!pr(x[0]).some(q=>(vp[q]||0)+(v[q]||0)-(r[q]||0)+1>max||(done[q]||0)+(v[q]||0)+1>max)).sort((a,b)=>a[1]-b[1])[0];if(!c)break;c[1]++;fill.push(c[0]);if(tot()>40){c[1]--;fill.pop();break}}
+    while(tot()<35&&rest<90)rest+=5}
   const items=[...wu,...m,...cd];return{items,main:m,rest,mode,d:durOf(items,rest),cut,held,fill}}
 function why(s){const d=s.d,w=S.pw,r=[['Calentar',d.w],['Trabajo',d.work],['Descansos entre series',d.rest],['Cambios de ejercicio',d.tr],['Vuelta a la calma',d.c]];
   const sets=s.main.reduce((t,x)=>t+x[1],0),t=[`${s.main.length} ejercicios y ${sets} series, con ${s.rest} s de descanso.`];
-  if(cfg(w).ds==='half')t.push('Hay menos series porque esta semana toca aprender la técnica.');
+  if(cfg(w).ds==='half')t.push('Semana suave: primero la técnica.');
   if(S.deN>0)t.push('Hoy hay una serie menos por ejercicio: vienes con fatiga.');
   if(s.mode==='x')t.push('Express: solo los ejercicios principales.');else if(s.cut)t.push(`Recorté lo menos importante para no pasar de ${MODES[s.mode][1]} minutos.`);
   if(s.held.length)t.push('Quité series donde ya llegaste al tope de la semana.');
@@ -192,7 +193,7 @@ function evGo(){const a=QZ.a,e=evPack(a),keep=S.setup&&S.sessions.length,d0=S.se
   if(!keep){S.pw=startWeek(e);S.since=dkey();S.ws=[];S.cycle=0}
   (S.evsw||[]).forEach(id=>delete S.swap[id]);S.evsw=[...new Set(e.pain.flatMap(painIds))].filter(id=>!S.swap[id]);S.evsw.forEach(id=>S.swap[id]=true);
   S.ev=e;S.when=a.when;S.body=a.body;S.setup=true;S.split=1;S.hr=a.hr;S.bed=a.bed;delete S.md;
-  if(daysOf(S.pw)>=4&&d0!==daysOf(S.pw)){const w=weekInfo(),t=todayIdx();S.cycle=plan().slice(0,t+(w.days[t].done?1:0)).filter(Boolean).length%4;S.ws=[]}putKg(a.kg);S.note=keep?(ng?`Plan recalculado para: ${GOALS[e.goal][0].toLowerCase()}.`:'Plan ajustado a tus respuestas.'):'Empezamos por la técnica. Mídete hoy la cintura para comparar.';
+  if(d0!==daysOf(S.pw))S.dsince=dkey();if(daysOf(S.pw)>=4&&d0!==daysOf(S.pw)){const w=weekInfo(),t=todayIdx();S.cycle=plan().slice(0,t+(w.days[t].done?1:0)).filter(Boolean).length%4;S.ws=[]}putKg(a.kg);S.note=keep?(ng?`Plan recalculado para: ${GOALS[e.goal][0].toLowerCase()}.`:'Plan ajustado a tus respuestas.'):'Empezamos por la técnica. Mídete hoy la cintura para comparar.';
   save();QZ=null;$('#onboard').classList.remove('on');tab='hoy';render();scrollTo(0,0)}
 function putKg(kg){kg=Math.round(kg*10)/10;const r={d:dkey(),kg},i=S.weights.findIndex(w=>w.d===r.d);if(i>=0)S.weights[i]=r;else if(!S.weights.length||S.weights[S.weights.length-1].kg!==kg)S.weights.push(r)}
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.ev;if(k&&QZ)QZ.a[k]=parseFloat(String(e.target.value).replace(',','.'))});

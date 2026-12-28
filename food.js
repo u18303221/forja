@@ -66,7 +66,7 @@ function dishOf(sl,di,egg){const l=DISH[sl];let n=(di+((S.fd||{})[sl]||0))%l.len
 /* primero la proteína, luego el carbohidrato hasta llegar a las calorías; dk y dp corrigen lo que falte en el día */
 /* con entreno de noche: más comida antes, cena moderada después */
 const PM={des:.24,mm:.08,alm:.32,mer:.14,cen:.22};
-const ECO={pollo:'muslo',quinua:'arroz',jurel:'bonito'};
+const ECO={pollo:'muslo',quinua:'arroz'};
 function build(sl,di,T,dk=0,dp=0,egg=false){const n=dishOf(sl,di,egg),D=DISH[sl][n],s=SLOTS.find(x=>x[0]===sl),K=T.kcal*(pm()&&trainDay(di)?PM[sl]:s[2])+dk,Pt=T.p*s[3]+dp,sw=(S.fs||{})[sl+n]||{},z=Math.min(1.5,Math.max(.6,T.kcal/2100));
   const it=D[1].map(([id,g,r])=>{const to=egg&&sw[id]==='huevo'?null:sw[id]||(S.eco&&ECO[id]&&!(id==='quinua'&&sl==='des')?ECO[id]:null),q=r==='p'?2:r==='c'?4:to?grpOf(id)[1]:0,b=to&&q?g*FD[id][q]/FD[to][q]:g;return{id:to||id,o:id,b,g:b,r}});
   it.forEach(i=>{if(!i.r)i.g=i.id==='leche'?(z<.75?122:244):i.id==='aceite'?Math.round(i.g*z/4.5)*4.5||4.5:rnd(i.id,(LIM[i.id]?lim(i.id,i.g*z,i.b):i.g*z))});
@@ -127,7 +127,7 @@ function shopping(){const T=targets(),o={};for(let d=0;d<7;d++)for(const m of me
 const wkNow=()=>dkey(monday());
 function openShop(){const l=shopping(),dn=S.shop&&S.shop.w===wkNow()?S.shop.d:[];
   sheet(`<h1>Compras</h1><p class="mut" style="margin-top:6px">Para 1 persona, 7 días del menú${S.eco?' económico':''}.</p>${l.map(([n,it])=>`<h2 class="shh">${n}</h2>${it.map(([id,t,q])=>`<button class="shp ${dn.includes(id)?'on':''}" aria-pressed="${dn.includes(id)}" data-act="shopT" data-v="${id}"><i><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></i><span>${t}</span><b class="num">${q}</b></button>`).join('')}`).join('')}
-   <button class="btn pri" data-act="shopC" style="width:100%;margin-top:24px">Copiar lista</button><p class="small mut" style="margin-top:14px">Pesos aproximados. Granos, menestras y carnes van en crudo, sin hueso. Fruta, tubérculos y palta van limpios: compra un poco más por la cáscara.</p>`)}
+   <button class="btn pri" data-act="shopC" style="width:100%;margin-top:24px">Copiar lista</button><p class="small mut" style="margin-top:14px">Pesos aproximados. Granos, menestras y carnes van en crudo, sin hueso. Fruta, tubérculos y palta van limpios: compra un poco más por la cáscara. En lentejas y bonito, el paso a crudo es estimado con el del frejol y el del jurel.</p>`)}
 const shopTxt=()=>shopping().map(([n,it])=>n+'\n'+it.map(x=>`- ${x[1]}: ${x[2]}`).join('\n')).join('\n\n');
 const XB=`<button class="xbtn" data-act="closeSheet" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`;
 function sheet(h){if(!$('#sheet').classList.contains('on'))history.pushState({ov:1},'');const st=$('#sheet').classList.contains('on')?$('#sheet').scrollTop:0;$('#sheet').innerHTML=`<div class="sheet-in">${XB}<div class="sbody plain">${h}</div></div>`;$('#sheet').classList.add('on');$('#sheet').scrollTop=st;mountAnims()}
