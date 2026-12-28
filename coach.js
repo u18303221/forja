@@ -17,11 +17,11 @@ const DIFN=['','Fácil','Media','Difícil'];
 /* [ejercicio, series, repeticiones o segundos, desde qué semana del bloque]; orden = prioridad */
 const T3={ // 2–3 días: cuerpo completo
 A:{name:'Cuerpo completo',lv:{
- 1:[['sentadilla',3,14],['flex_incl',3,9],['remo',3,12],['puente',3,15],['curl',2,12],['deadbug',2,8],['talones',2,15]],
- 2:[['zancada',3,9],['flex_rod',3,10],['remo',3,13],['peso_muerto',3,12],['curl',2,13],['rueda',2,8],['talones',3,18]],
+ 1:[['sentadilla',3,14],['flex_incl',3,9],['remo',3,12],['puente',3,15],['crunch',2,12],['deadbug',2,8],['talones',2,15]],
+ 2:[['flex_rod',3,10],['zancada',3,9],['remo',3,13],['peso_muerto',3,12],['curl',2,13],['rueda',2,8],['talones',3,18]],
  3:[['zancada',3,11],['flex',3,9],['remo',4,13],['peso_muerto',3,13],['curl',3,13],['rueda',3,8],['talones',3,20]]}},
 B:{name:'Hombros, glúteos y más',lv:{
- 1:[['puente',3,15],['press',3,12],['remo',3,12],['sentadilla',3,14],['patada',2,12],['crunch',2,12],['talones',2,15]],
+ 1:[['press',3,12],['puente',3,15],['flex_pared',3,14],['sentadilla',3,14],['crunch',2,12],['patada',2,12],['talones',2,15]],
  2:[['sentadilla',3,18],['press',3,12],['remo',3,13],['puente',3,17],['fondos',3,8],['plancha',3,35],['talones',3,18]],
  3:[['sentadilla',3,20],['pike',3,8],['remo',4,14],['puente',3,18],['fondos',3,10],['plancha_toque',3,8],['talones',3,20]]}},
 C:{name:'Espalda, pecho y más',lv:{
@@ -34,7 +34,7 @@ A:{name:'Pecho y espalda',up:1,lv:{
  3:[['flex',4,9],['remo',4,14],['press_suelo',3,15],['curl',3,13],['pike',2,8],['angel',2,12],['patada',2,14]]}},
 B:{name:'Piernas y core',lo:1,lv:{
  2:[['sentadilla',3,18],['peso_muerto',3,12],['zancada',2,9],['talones',3,18],['rueda',3,7],['deadbug',2,8]],
- 3:[['sentadilla',4,20],['peso_muerto',3,14],['zancada',3,11],['talones',3,20],['rueda',3,8],['deadbug',2,9]]}},
+ 3:[['sentadilla',4,20],['peso_muerto',3,14],['talones',3,20],['zancada',3,11],['rueda',3,8],['deadbug',2,9]]}},
 C:{name:'Hombros y brazos',up:1,lv:{
  2:[['press',3,12],['remo',3,13],['fondos',3,8],['flex_incl',3,12],['curl',3,12],['elev_front',2,12],['plancha',2,35]],
  3:[['pike',3,8],['remo',4,15],['fondos',3,10],['flex_decl',3,8],['curl',3,14],['elev_front',2,13],['plancha_toque',2,8]]}},
@@ -172,7 +172,7 @@ function evalResult(){const a=QZ.a,e=evPack(a),keep=S.setup&&S.sessions.length,w
   const s=session(cyc()[0],defMode()),t=targets(a.kg),pl=plan().map((x,i)=>x?DAYN[i].replace('el ',''):'').filter(Boolean),cd=cplan().filter(Boolean).length;[S.ev,S.pw,S.swap]=old;
   const r=(l,v)=>`<div class="hist"><span class="mut">${l}</span><b style="text-align:right">${v}</b></div>`;
   $('#onboard').innerHTML=`<div class="ob ev"><div class="evt"><button class="xbtn" data-act="evBack" aria-label="Atrás"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button></div><p class="mut">Tu nivel</p><h1 style="margin-top:0">${LVN[levelOf(e)]}</h1>
-   <div class="card" style="margin:18px 0">${r('Objetivo',GOALS[e.goal][0])}${r(keep?'Sigues en':'Empiezas en',`semana ${w} de 12`)}${r('Fuerza',pl.join(', '))}${cd?r('Cardio suave',`${cd} ${cd===1?'día':'días'}`):''}${r('Duración',`${mins(s.d.total)} min por sesión`)}${r(t.lock?'Mantenimiento':'Comida',`${t.kcal} kcal al día`)}</div>
+   <div class="card" style="margin:18px 0">${r('Objetivo',GOALS[e.goal][0])}${r(keep?'Sigues en':'Empiezas en',`semana ${w} de 12`)}${r('Fuerza',pl.join(', '))}${cd?r('Cardio suave',`${cd} ${cd===1?'día':'días'}`):''}${r('Duración',`${mins(s.d.total)} min por sesión`)}${t.lock?'':r('Comida',`${t.kcal} kcal al día`)}</div>
    ${e.med?'<p class="warn"><b>Antes de empezar, consulta a tu médico.</b> Hasta entonces la app no te pone objetivos de comida y el plan arranca en lo más suave.</p>':e.age<18?'<p class="warn">Con menos de 18 años, los objetivos de comida los fija un profesional.</p>':''}
    ${keep?'<p class="small mut" style="margin-bottom:14px">Tu semana, tus cargas y tu historial se conservan.</p>':''}<button class="btn pri xl" data-act="evGo">${keep?'Guardar':'Crear mi plan'}</button></div>`;$('#onboard').scrollTop=0}
 function evGo(){const a=QZ.a,e=evPack(a),keep=S.setup&&S.sessions.length,ng=S.ev&&S.ev.goal!==e.goal;

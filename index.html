@@ -841,7 +841,7 @@ function vPerfil(){
   ${app?'':`<div class="sec"><h3>Instalar en tu iPhone</h3><div class="card note"><p>En <b>Safari</b>: botón <b>Compartir</b> y <b>«Agregar a Inicio»</b>. Ábrela siempre desde su icono.</p></div></div>`}
   </div><div>
   <div class="sec"><h3>Lo que más ayuda</h3><div class="card note">
-    <div class="hist"><b>Comida</b><span class="mut num">${(t=>t?`${t.kcal} kcal al día`:'haz la evaluación')(targets())}</span></div>
+    <div class="hist"><b>Comida</b><span class="mut num">${(t=>t?(t.lock?'consulta a un profesional':`${t.kcal} kcal al día`):'haz la evaluación')(targets())}</span></div>
     ${(t=>t&&!t.lock?`<div class="hist"><b>Proteína</b><span class="mut num">${t.p} g al día</span></div>`:'')(targets())}
     <div class="hist"><b>Sueño</b><span class="mut">7 horas</span></div>
     <div class="hist"><b>Ritmo sano</b><span class="mut">medio kilo por semana</span></div></div>
@@ -921,7 +921,7 @@ function answer(k,v){if(!P||!P.ans)return;P.ans[k]=k==='where'?v:+v;P.sub='rate'
   if(k==='pain'||k==='where')return ASK.sleep();
   commit(false)}
 function commit(silent){const a=P.ans||{},rate=a.rate||'B',eff=P.ratio<.7?'D':rate,s=S.sessions[S.sessions.length-1],msg=[];a.rate=eff;
-  Object.assign(s,{feel:a.feel,pain:a.pain?a.where||'aguda':undefined,sleep:a.sleep,fat:fatigue(a)});P.adj=adapt(P,eff,!!a.pain);
+  Object.assign(s,{feel:a.feel,pain:a.pain?a.where||'aguda':undefined,sleep:a.sleep,fat:fatigue({...a,rate})});P.adj=adapt(P,eff,!!a.pain);
   if(S.deN>0&&!P.par)S.deN--;
   if(a.where){const ids=painIds(a.where).filter(id=>!S.swap[id]&&cyc().some(k=>routine(k).some(x=>x[0]===id)));ids.forEach(id=>S.swap[id]=true);if(ids.length)msg.push(`Cambié por una versión más suave: ${ids.map(id=>EX[id].name.toLowerCase()).join(', ')}. Puedes deshacerlo en su ficha.`)}
   if(a.pain===2)msg.push('No entrenes hasta que lo vea un médico. Si hay dolor de pecho o falta de aire, llama a emergencias.');
