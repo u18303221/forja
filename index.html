@@ -123,7 +123,7 @@ nav button.on svg{stroke:var(--ac)}
 .kc{margin:14px 0 18px}.kc>p:first-child{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}.kc>p:first-child b{font-size:60px;font-weight:800;letter-spacing:-.045em;line-height:1}.kc>p:first-child span{color:var(--mut);font-size:17px}.recap small{font-size:17px;font-weight:700}.recap.four{grid-template-columns:repeat(4,auto);margin:18px 0 26px}.recap.four b{font-size:25px}.recap.four span{font-size:13px}
 .strip .d.fd{min-height:44px;border-radius:14px;background:var(--s1);color:var(--mut);font-weight:700;font-size:14px;display:grid;place-items:center;padding:0}.strip .d.fd.on{background:var(--tx);color:var(--bg)}.row.meal{padding:14px 12px 14px 16px}.row.meal .t b{line-height:1.25}
 .sheet-in .plain{padding-top:calc(var(--sat) + 62px)}.sbody.plain h1{padding-right:50px}.ing .hist{border:0;padding-bottom:0}.ing .lk{font-size:14px;color:var(--mut)}.alts{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0}.alts button{min-height:44px;padding:0 14px;border-radius:12px;background:var(--s2);font-weight:700;font-size:14px}
-.ch,.calh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.calh button{width:44px;height:44px;border-radius:12px;background:var(--s2);font-size:24px;line-height:1}.calh button:disabled{opacity:.3}
+.ch,.calh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.calh h2{font-size:18px;text-align:center}.calh button{flex:none;width:44px;height:44px;border-radius:12px;background:var(--s2);font-size:24px;line-height:1}.calh button:disabled{opacity:.3}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}.cal span{font-size:12px;font-weight:700;color:var(--mut)}.cal b{height:38px;display:grid;place-items:center;border-radius:11px;font-size:14px;font-weight:600;color:var(--mut)}.cal b.f{background:var(--ac);color:#160700;font-weight:800}.cal b.c{box-shadow:inset 0 0 0 2px var(--ac);color:var(--tx)}.cal b.t:not(.f){color:var(--tx);text-decoration:underline;text-underline-offset:4px}
 .lg{display:flex;align-items:center;gap:7px;margin-top:12px}.lg i{width:13px;height:13px;border-radius:4px;box-shadow:inset 0 0 0 2px var(--ac)}.lg i.f{background:var(--ac)}.lg i.c{margin-left:12px}
 .wb{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;align-items:end}.wb div{display:grid;justify-items:center;gap:5px}.wb i{width:20px;border-radius:4px 4px 0 0;background:var(--ac)}.wb i.z{background:var(--line)}.wb b{font-size:14px}.wb span{font-size:10.5px;color:var(--mut)}
@@ -924,7 +924,8 @@ function commit(silent){const a=P.ans||{},rate=a.rate||'B',eff=P.ratio<.7?'D':ra
   Object.assign(s,{feel:a.feel,pain:a.pain?a.where||'aguda':undefined,sleep:a.sleep,fat:fatigue(a)});P.adj=adapt(P,eff,!!a.pain);
   if(S.deN>0&&!P.par)S.deN--;
   if(a.where){const ids=painIds(a.where).filter(id=>!S.swap[id]&&cyc().some(k=>routine(k).some(x=>x[0]===id)));ids.forEach(id=>S.swap[id]=true);if(ids.length)msg.push(`Cambié por una versión más suave: ${ids.map(id=>EX[id].name.toLowerCase()).join(', ')}. Puedes deshacerlo en su ficha.`)}
-  const r=recover(a);if(r)msg.push(r);if(P.par)msg.push('Hiciste menos de la mitad: esta sesión vuelve a tocarte.');
+  if(a.pain===2)msg.push('No entrenes hasta que lo vea un médico. Si hay dolor de pecho o falta de aire, llama a emergencias.');
+  const r=recover(a);if(r&&a.pain!==2)msg.push(r);if(P.par)msg.push('Hiciste menos de la mitad: esta sesión vuelve a tocarte.');
   P.extra=msg.join(' ');P.sub=null;save();applyRate(eff,silent,rate)}
 function kRate(v){const a=S.kAdj||0;
   if(v==='F'){S.kAdj=Math.min(5,a+5);P.kmsg=a>=5?'Ya vas 5 minutos por encima del plan.':'Te subo 5 minutos el próximo cardio.'}

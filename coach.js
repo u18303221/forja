@@ -16,15 +16,15 @@ const DIFN=['','Fácil','Media','Difícil'];
 /* ================= SESIONES ================= */
 /* [ejercicio, series, repeticiones o segundos, desde qué semana del bloque]; orden = prioridad */
 const T3={ // 2–3 días: cuerpo completo
-A:{name:'Cuerpo completo: fuerza',lv:{
+A:{name:'Cuerpo completo',lv:{
  1:[['sentadilla',3,14],['flex_incl',3,9],['remo',3,12],['puente',3,15],['curl',2,12],['deadbug',2,8],['talones',2,15]],
  2:[['zancada',3,9],['flex_rod',3,10],['remo',3,13],['peso_muerto',3,12],['curl',2,13],['rueda',2,8],['talones',3,18]],
  3:[['zancada',3,11],['flex',3,9],['remo',4,13],['peso_muerto',3,13],['curl',3,13],['rueda',3,8],['talones',3,20]]}},
-B:{name:'Cuerpo completo: hombros y glúteos',lv:{
+B:{name:'Hombros, glúteos y más',lv:{
  1:[['puente',3,15],['press',3,12],['remo',3,12],['sentadilla',3,14],['patada',2,12],['crunch',2,12],['talones',2,15]],
  2:[['sentadilla',3,18],['press',3,12],['remo',3,13],['puente',3,17],['fondos',3,8],['plancha',3,35],['talones',3,18]],
  3:[['sentadilla',3,20],['pike',3,8],['remo',4,14],['puente',3,18],['fondos',3,10],['plancha_toque',3,8],['talones',3,20]]}},
-C:{name:'Cuerpo completo: espalda y pecho',lv:{
+C:{name:'Espalda, pecho y más',lv:{
  1:[['remo',3,12],['press_suelo',3,12],['sentadilla',3,14],['superman',2,10],['elev_front',2,12],['birddog',2,8],['curl',2,12]],
  2:[['press_suelo',3,14],['remo',3,13],['zancada',3,9],['peso_muerto',3,12],['elev_front',2,13],['bicicleta',2,10],['patada',2,13]],
  3:[['flex_decl',3,8],['remo',3,15],['zancada',3,11],['peso_muerto',3,13],['flex_diam',2,8],['bicicleta',3,11],['elev_front',2,13]]}}};
