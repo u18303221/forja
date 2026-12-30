@@ -147,8 +147,8 @@ function recover(a){const l=S.sessions.slice(-3).filter(s=>(s.fat||0)>=2).length
   if(fatigue(a)>=3){S.deN=Math.max(S.deN||0,1);return'La próxima sesión lleva una serie menos para que te recuperes.'}
   return a.sleep===2?'Dormir poco frena los resultados: hoy intenta llegar a 7 horas.':''}
 /* semana cerrada con menos de la mitad de las sesiones: no se sube */
-function weekCheck(){migr();const k=dkey(monday());if(!S.setup||P||S.wk===k)return;const old=S.wk;S.wk=k;if(old&&daysOf(S.pw)>=4)S.cycle=0;
-  if(old&&old>=(S.since||'')&&!gap()){const n=new Set(S.sessions.filter(s=>!s.par&&dkey(monday(new Date(s.d+'T12:00')))===old).map(s=>s.d)).size,g=daysOf(S.pw);
+function weekCheck(){migr();const k=dkey(monday());if(!S.setup||P||S.wk===k)return;const old=S.wk;S.wk=k;if(old&&daysOf(S.pw)>=4)S.cycle=0;const ow=S.wo&&S.wo.w===old?S.wo.p.filter(Boolean).length:0;if(ow)S.ws=[];
+  if(old&&old>=(S.since||'')&&!gap()){const n=new Set(S.sessions.filter(s=>!s.par&&dkey(monday(new Date(s.d+'T12:00')))===old).map(s=>s.d)).size,g=ow||daysOf(S.pw);
     if(n<Math.ceil(g/2)){S.ws=[];S.note=`La semana pasada hiciste ${n} de ${g} sesiones. Repetimos la semana ${S.pw} antes de subir.`}}
   store();if(tab==='hoy')render()}
 
@@ -193,7 +193,7 @@ function evGo(){const a=QZ.a,e=evPack(a),keep=S.setup&&S.sessions.length,d0=S.se
   if(!keep){S.pw=startWeek(e);S.since=dkey();S.ws=[];S.cycle=0}
   (S.evsw||[]).forEach(id=>delete S.swap[id]);S.evsw=[...new Set(e.pain.flatMap(painIds))].filter(id=>!S.swap[id]);S.evsw.forEach(id=>S.swap[id]=true);
   S.ev=e;S.when=a.when;S.body=a.body;S.setup=true;S.split=1;S.hr=a.hr;S.bed=a.bed;delete S.md;
-  if(d0!==daysOf(S.pw))S.dsince=dkey();if(daysOf(S.pw)>=4&&d0!==daysOf(S.pw)){const w=weekInfo(),t=todayIdx();S.cycle=plan().slice(0,t+(w.days[t].done?1:0)).filter(Boolean).length%4;S.ws=[]}putKg(a.kg);S.note=keep?(ng?`Plan recalculado para: ${GOALS[e.goal][0].toLowerCase()}.`:'Plan ajustado a tus respuestas.'):'Empezamos por la técnica. Mídete hoy la cintura para comparar.';
+  if(d0!==daysOf(S.pw)){S.dsince=dkey();S.wo=null}if(daysOf(S.pw)>=4&&d0!==daysOf(S.pw)){const w=weekInfo(),t=todayIdx();S.cycle=plan().slice(0,t+(w.days[t].done?1:0)).filter(Boolean).length%4;S.ws=[]}putKg(a.kg);S.note=keep?(ng?`Plan recalculado para: ${GOALS[e.goal][0].toLowerCase()}.`:'Plan ajustado a tus respuestas.'):'Empezamos por la técnica. Mídete hoy la cintura para comparar.';
   save();QZ=null;$('#onboard').classList.remove('on');tab='hoy';render();scrollTo(0,0)}
 function putKg(kg){kg=Math.round(kg*10)/10;const r={d:dkey(),kg},i=S.weights.findIndex(w=>w.d===r.d);if(i>=0)S.weights[i]=r;else if(!S.weights.length||S.weights[S.weights.length-1].kg!==kg)S.weights.push(r)}
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.ev;if(k&&QZ)QZ.a[k]=parseFloat(String(e.target.value).replace(',','.'))});

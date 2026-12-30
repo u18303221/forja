@@ -56,7 +56,7 @@ function applyAdvice(id){const a=advice().find(x=>x.id===id);if(!a)return;const[
   if(k==='kcal'){S.tj=[...(S.tj||[]),{d:dkey(),k:+v,why:a.why}].slice(-20)}
   else if(k==='down'||k==='up'){S.load={...S.load,[v]:stepLoad(v,k==='up'?1:-1)};S.xb={...S.xb,[v]:0}}
   else if(k==='easy')S.swap[v]=true;else if(k==='reps')S.xb={...S.xb,[v]:Math.min(6,((S.xb||{})[v]||0)+2)};
-  else if(k==='days'){S.ev={...S.ev,days:daysOf(S.pw)-1};S.ws=[];S.cycle=0;S.dsince=dkey();delete S.md}
+  else if(k==='days'){S.ev={...S.ev,days:daysOf(S.pw)-1};S.ws=[];S.cycle=0;S.wo=null;S.dsince=dkey();delete S.md}
   S.adv={...S.adv,[id]:dkey()};save();render()}
 const advCard=(a,big)=>`<div class="adv"><p><b>${a.t}</b><span>${a.why}</span></p><div>${a.lb?`<button class="btn pri sm" data-act="advOk" data-v="${a.id}">${a.lb}</button>`:''}<button class="btn sm" data-act="advNo" data-v="${a.id}">${a.lb?'Ahora no':'Vale'}</button></div></div>`;
 

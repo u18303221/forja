@@ -630,7 +630,7 @@ const focus=()=>(S.hold&&S.pw>=9)?'un poco más que la semana pasada':FOCUS[S.pw
 const phase=()=>S.pw<=4?['Arranque','Aprender los movimientos y crear el hábito.']:S.pw<=8?['Base','Ejercicios nuevos y más trabajo.']:S.hold?['Base+','Un poco más cada semana hasta que salga la flexión clásica.']:['Forja','Flexión clásica y cuerpo completo.'];
 const phaseKey=()=>phKey(S.pw);
 const tDays=()=>daysOf(S.pw);
-const need=()=>tDays();
+const need=()=>{const o=wo(),n=o?o.filter(Boolean).length:0;return n>=3?Math.min(n,tDays()):tDays()};
 const planKey=()=>daysOf(S.pw);
 /* cardio: solo en los días que quedan libres dentro de tu tope */
 const cplan=()=>{let n=maxD()-daysOf(S.pw);const b=planKey()===2?CPLAN[3]:CPLAN[planKey()===3&&S.pw>=3?33:planKey()];return b.map(x=>x&&n-->0?1:0)};
@@ -727,7 +727,7 @@ const softWeek=g=>{const st=S.pw>=9?9:S.pw>=5?5:1;return Math.max(1,g>=42?st-4:g
 function softBack(g){Object.assign(S,{pw:softWeek(g),ws:[],rep:0,bonus:0,ease:false,xb:{},since:dkey(),gapFor:lastDay(),note:''});if(S.pw<9)S.hold=false;save()}
 
 const KEY='forja.v1';
-const DEF={setup:false,pw:1,ws:[],rep:0,bonus:0,hold:false,ease:false,gapFor:null,swap:{},note:'',days:3,plan:null,when:'am',sound:true,cycle:0,pick:null,sessions:[],weights:[],breaks:[],cardio:[],load:{},lc:{},kAdj:0,waist:[],xb:{},body:'m',ev:null,alt:{},hr:20,bed:23,split:0,dsince:'',rcv:[],fl:{},tg:null,tj:[],adv:{},eco:false,shop:null,evsw:[],up:{},hc:{},deN:0,alert:null,fs:{},fd:{},hip:[],arm:[],wk:null};
+const DEF={setup:false,pw:1,ws:[],rep:0,bonus:0,hold:false,ease:false,gapFor:null,swap:{},note:'',days:3,plan:null,when:'am',sound:true,cycle:0,pick:null,sessions:[],weights:[],breaks:[],cardio:[],load:{},lc:{},kAdj:0,waist:[],xb:{},body:'m',ev:null,alt:{},hr:20,bed:23,split:0,wo:null,dsince:'',rcv:[],fl:{},tg:null,tj:[],adv:{},eco:false,shop:null,evsw:[],up:{},hc:{},deN:0,alert:null,fs:{},fd:{},hip:[],arm:[],wk:null};
 const fresh=()=>JSON.parse(JSON.stringify(DEF));
 let S=load();
 function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||'{}')||{},t={...fresh(),...o};if(o.setup&&o.pw==null&&o.level)t.pw={1:1,2:5,3:9}[o.level]||1;delete t.level;delete t.rest;return t}catch(e){return fresh()}}
@@ -806,10 +806,19 @@ const estMin=(items,rest)=>mins(durOf(items,rest).total);
 const cardioToday=()=>(S.cardio||[]).includes(dkey());
 const nowTxt=()=>{const t=new Date().toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'});return t[0].toUpperCase()+t.slice(1)};
 const curKey=()=>{const c=cyc();return c[S.cycle%c.length]};
-const plan=()=>PRESET[planKey()];
+/* semana empezada a mitad: días propios hasta el domingo; el lunes vuelve el calendario normal */
+const wo=()=>S.wo&&S.wo.w===dkey(monday())?S.wo.p:null;
+const plan=()=>wo()||PRESET[planKey()];
+const fromToday=(t=todayIdx(),n=planKey())=>{const g=n>=4?[0,1,3,4]:n===3?[0,2,4]:[0,3];return Array.from({length:7},(_,i)=>i===t||(i<6&&g.includes(i-t))?1:0)};
+function startToday(){S.wo={w:dkey(monday()),p:fromToday()};S.cycle=0;S.ws=[];S.since=dkey();S.dsince=dkey();if(lastDay())S.gapFor=lastDay();S.note=''}
+/* se ofrece si esta semana aún no hay fuerza y ya pasó algún día */
+const canStart=()=>!wo()&&todayIdx()>0&&!weekInfo().count&&!(S.rcv||[]).includes(dkey())&&!cardioToday();
 const goalN=()=>plan().filter(Boolean).length;
 const todayIdx=()=>(new Date().getDay()+6)%7;
-const nextDay=()=>{const t=todayIdx();for(let d=1;d<=7;d++){if(plan()[(t+d)%7])return d===1?'mañana':DAYN[(t+d)%7]}return 'mañana'};
+const nextIn=()=>{const t=todayIdx();for(let d=1;d<=7;d++)if((t+d<7?plan():PRESET[planKey()])[(t+d)%7])return d;return 1};
+const nextDay=()=>{const d=nextIn();return d===1?'mañana':DAYN[(todayIdx()+d)%7]};
+/* el lunes, superior/inferior vuelve a empezar por la primera sesión */
+const nextKey=()=>daysOf(S.pw)>=4&&todayIdx()+nextIn()>6?cyc()[0]:curKey();
 const breaksToday=()=>S.breaks.filter(d=>d===dkey()).length;
 function weekInfo(){const m=monday(),set=new Set(S.sessions.filter(s=>!s.par).map(s=>s.d)),days=[];
   for(let i=0;i<7;i++){const d=new Date(m);d.setDate(m.getDate()+i);days.push({k:dkey(d),done:set.has(dkey(d)),today:dkey(d)===dkey(),plan:!!plan()[i]})}
@@ -835,14 +844,15 @@ function dayInfo(i){const w=weekInfo(),d=w.days[i],ti=todayIdx(),cd=(S.cardio||[
 /* resumen de la semana y lo que sigue */
 function recap(w){const ks=w.days.map(d=>d.k),ss=S.sessions.filter(x=>ks.includes(x.d)),cs=(S.cardio||[]).filter(d=>ks.includes(d)).length,m=ss.reduce((t,x)=>t+x.dur,0),nd=nextDay(),n=(v,t)=>`<div><b class="num">${v}</b><span>${t}</span></div>`;
   return `<div class="recap">${n(`${w.count}/${goalN()}`,'fuerza')}${n(cs,'cardio')}${n(m,'minutos')}</div>
-  <div class="next">${wi('f')}<p><span>${nd[0].toUpperCase()+nd.slice(1)}</span><b>${rt(curKey()).name}</b></p><span class="num">${mins(session(curKey(),defMode()).d.total)} min</span></div>`}
+  <div class="next">${wi('f')}<p><span>${nd[0].toUpperCase()+nd.slice(1)}</span><b>${rt(nextKey()).name}</b></p><span class="num">${mins(session(nextKey(),defMode()).d.total)} min</span></div>`}
+const listDays=p=>{const l=p.map((x,i)=>x?DAYN[i].replace('el ',''):'').filter(Boolean);return l.length>1?l.slice(0,-1).join(', ')+' y '+l[l.length-1]:l[0]};
 function vHoy(){
   const k0=curKey(),w=weekInfo(),ti=todayIdx(),cp=cplan(),kd=routine('K');
   const owed=w.days.slice(0,ti).filter(d=>d.plan&&d.k>=(S.since||dkey())).length;
   const gp=gap(),st=gp?'gap':w.days[ti].done?'done':plan()[ti]?'go':w.count<owed&&ti!==6?'catch':(cp[ti]&&!cardioToday())?'cardio':'rest';
   if(S.alert)return `<div class="top"><span id="clock">${nowTxt()}</span></div><section class="today off"><h1>Hoy no entrenes</h1><p class="meta">Avisaste de dolor agudo, mareo o molestia en el pecho. Consulta a un médico antes de volver.</p><p class="warn">Si el dolor de pecho o la falta de aire siguen, llama ahora a emergencias.</p><button class="btn xl" data-act="alertOk">Ya estoy bien</button></section>`;
   const ck=st==='cardio',on=st==='go'||st==='catch'||ck,k=ck?'K':k0,ses=ck||!on?null:session(k),items=ck?kd:ses?ses.main:[],est=ck?estMin(kd,5):ses?mins(ses.d.total):0,dl=ck?{}:delta(k);if(ses)ses.fill.forEach(id=>{if(/serie/.test(dl[id]||''))dl[id]=''});
-  const main=[...new Set(items.map(it=>it[0]))],nd=nextDay(),nx=`${nd[0].toUpperCase()+nd.slice(1)}: ${low1(rt(k0).name)}`;
+  const main=[...new Set(items.map(it=>it[0]))],nd=nextDay(),nx=`${nd[0].toUpperCase()+nd.slice(1)}: ${low1(rt(nextKey()).name)}`;
   const grp=[];if(ck)items.forEach(it=>{const g=grp.find(x=>x[0]===it[0]);g?g[1]+=it[2]:grp.push([it[0],it[2]])});
   const H={go:rt(k).name,catch:rt(k).name,cardio:'Cardio suave',done:'Hecho por hoy',rest:ti===6?'Hoy descansas':recDay(ti)?'Recuperación':cardioToday()?'Cardio hecho':'Día libre'}[st];
   const meta=st==='rest'&&ti===6?'El músculo crece mientras duermes.':st==='done'?'Buen trabajo.':on?`${est} min · ${ck?grp.length+' movimientos':items.length+' ejercicios'}${st==='catch'?' · pendiente de esta semana':ck&&kOpt()?' · opcional':''}`:nx;
@@ -856,7 +866,8 @@ function vHoy(){
   <div class="two-col"><section class="today ${on?'':'off'}">
     ${on?stage(main[0],true,'bleed').replace('<canvas ',`<canvas data-list="${main.join()}" `):stage(st==='done'?'hecho':ti===6?'descanso':'sentadilla',true,'bleed'+(ti===6||st==='done'?' tall':''))}
     <h1>${H}</h1><p class="meta num">${meta}</p>
-    ${on?`<button class="btn pri xl" data-act="${ck?'cardio':'start'}"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>${ck?'Empezar cardio':'Empezar'}</button>${ses&&modesOk().length>1?`<div class="seg md" role="group" aria-label="Duración de hoy">${modesOk().map(m=>`<button class="${m===ses.mode?'on':''}" aria-pressed="${m===ses.mode}" data-act="mode" data-v="${m}">${MODES[m][0]}</button>`).join('')}</div>`:''}${ses?`<button class="lk" data-act="why">Por qué ${est} minutos</button>`:''}`:ti===6?'':st==='rest'&&recDay(ti)?`<button class="btn xl" data-act="recov">Movilidad suave · ${estMin(routine('R'),5)} min, opcional</button>`:`<button class="btn xl" data-act="break">Pausa activa · 2 min</button>`}
+    ${canStart()?`<button class="btn pri xl" data-act="today">Empezar mi semana hoy</button><p class="small mut" style="margin:8px 2px 14px">Hoy sería tu día 1. Te tocaría ${listDays(fromToday())} y el lunes sigues normal.</p>`:''}
+    ${on?`<button class="btn ${canStart()?'':'pri'} xl" data-act="${ck?'cardio':'start'}"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>${ck?'Empezar cardio':canStart()?'Entrenar sin cambiar días':'Empezar'}</button>${ses&&modesOk().length>1?`<div class="seg md" role="group" aria-label="Duración de hoy">${modesOk().map(m=>`<button class="${m===ses.mode?'on':''}" aria-pressed="${m===ses.mode}" data-act="mode" data-v="${m}">${MODES[m][0]}</button>`).join('')}</div>`:''}${ses?`<button class="lk" data-act="why">Por qué ${est} minutos</button>`:''}`:ti===6?'':st==='rest'&&recDay(ti)?`<button class="btn xl" data-act="recov">Movilidad suave · ${estMin(routine('R'),5)} min, opcional</button>`:`<button class="btn xl" data-act="break">Pausa activa · 2 min</button>`}
     ${st==='done'||(st==='rest'&&ti===6)?recap(w):''}
     ${S.ev?'':`<div class="coach"><p><b>Ajusta el plan a ti.</b> Unas preguntas y calculo también tu comida.</p><button class="btn pri sm" data-act="eval">Hacerla</button></div>`}
     ${on&&late(est)&&!(ses&&ses.mode==='x')?`<p class="warn">Terminarías a menos de una hora de dormir. Hoy conviene Express o un ritmo tranquilo.</p>`:''}
@@ -1001,7 +1012,7 @@ function renderDone(){const rc=P.k==='R',brk=P.k==='P'||rc,cd=P.k==='K',w=weekIn
     <p class="mut num">${rc?`${P.dur} min`:brk?`${Math.min(3,breaksToday())} de 3 hoy`:`${P.dur} min${cd?'':` · ${P.sets} series · ${w.count} de ${goalN()} esta semana`}`}</p>
     ${up.length?`<div class="ups"><h2>La próxima vez</h2>${up.map(([a,b])=>`<div class="hist"><span>${a}</span><b class="hot num">${b}</b></div>`).join('')}</div>`:''}
     ${msg?`<p style="margin-top:20px">${msg}</p>`:''}</div>
-    <div><p class="mut" style="margin-bottom:14px">${brk?'':`${nd[0].toUpperCase()+nd.slice(1)}: ${low1(rt(curKey()).name)}`}</p><button class="btn pri xl" data-act="closePlayer" style="width:100%">Listo</button></div></div>`}
+    <div><p class="mut" style="margin-bottom:14px">${brk?'':`${nd[0].toUpperCase()+nd.slice(1)}: ${low1(rt(nextKey()).name)}`}</p><button class="btn pri xl" data-act="closePlayer" style="width:100%">Listo</button></div></div>`}
 function renderPlayer(){
   const it=P.items[P.i],e=EX[it[0]],total=P.items.reduce((t,i)=>t+i[1],0),done=P.items.slice(0,P.i).reduce((t,i)=>t+i[1],0)+P.set-1;
   const bar=Array.from({length:total},(_,i)=>`<i class="${i<done?'d':i===done&&P.phase!=='rest'?'c':''}"></i>`).join('');
@@ -1064,8 +1075,9 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
     case 'cardio':startWorkout('K');break;
     case 'recov':startWorkout('R');break;
     case 'rate':P.ans={rate:v};ASK.feel();break;
-    case 'gapNew':restartPlan('');render();scrollTo(0,0);break;
-    case 'gapSoft':softBack(gap());render();scrollTo(0,0);break;
+    case 'today':startToday();save();peek=null;render();scrollTo(0,0);break;
+    case 'gapNew':restartPlan('');if(canStart())startToday();save();render();scrollTo(0,0);break;
+    case 'gapSoft':softBack(gap());if(canStart())startToday();save();render();scrollTo(0,0);break;
     case 'krate':kRate(v);break;
     case 'restart':ask('¿Empezar de la semana 1?','Vuelves al inicio con los pesos iniciales. Tu historial y tu peso se conservan.','Empezar',()=>{restartPlan('De nuevo en la semana 1. Si te resulta fácil, avanzas más rápido.');tab='hoy';render();scrollTo(0,0)});break;
     case 'gate':{closeWeek('adv',v==='1');const s=S.sessions[S.sessions.length-1],up=loadProgress(s.ld||[],s.rate||'B');if(up.length)S.note+=' Sube la carga: '+up.map(id=>`${EX[id].name.toLowerCase()}, ${loadTxt(id).replace(/^./,c=>c.toLowerCase())}`).join('; ')+'.';P.sub=null;save();renderDone()}break;
