@@ -70,3 +70,7 @@ est_cuad:{m:['thighs'],c:[118,8],per:5,p:{wall:[.36]},k:(p=>({A:p,B:{...p,gr:{..
 est_gemelo:{m:['calves'],c:[84,8],per:5,p:{wall:[.86]},k:(p=>({A:{...p,z:.12},B:{...p,z:.16}}))({y:.83,t:-74,hd:0,gl:{at:[.1,.0865,.3],pole:[.1,0,1]},gr:{at:[.1,.0865,-.52],pole:[.05,0,1]},a:{at:[.2,1.28,.785],fl:1,fp:-90,fy:0,fist:0,pole:[.8,-.8,0]}}),seq:['A','B']},
 nino:{m:['_back','_lower'],c:[64,14],per:5.4,k:(p=>({A:p,B:{...p,tc:14,y:.262}}))({y:.27,z:-.3,t:-8,tc:12,hd:14,g:{u:14,s:181,ft:165,o:9},a:{at:[.2,.05,.86],fl:1,fy:0,fist:0,pole:[1,.4,-.2]}}),seq:['A','B']}
 };
+// con mancuernas: zancada con una en cada mano, puente con una sobre la cadera
+const hipW=(y,z)=>({at:[.13,y,z],pole:[1,.1,-.2],fist:.7}),down={f:2,o:9,e:6,w:0,fist:.85};
+export const W3={zancada:{...E3.zancada,p:{db:1},k:Object.fromEntries(Object.entries(E3.zancada.k).map(([n,v])=>[n,{...v,a:down}]))},
+puente:{...E3.puente,c:[92,16],p:{dbv:2},k:{A:{...E3.puente.k.A,a:hipW(.31,-.04)},B:{...E3.puente.k.B,a:hipW(.54,-.02)}}}};

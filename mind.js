@@ -10,7 +10,7 @@ const waistS=()=>slope(S.waist,x=>x.cm,2,2);
 function hist(id){const o=[];for(const s of S.sessions)for(const[i,t,l,kg]of s.ex||[])if(i===id&&l.length)o.push([s.d,t,Math.round(l.reduce((a,b)=>a+b,0)/l.length*10)/10,kg||0]);return o}
 const strIdx=(id,x)=>LOADED[id]&&LOADED[id][0]!=='r'&&x[3]?x[3]*(1+x[2]/30):x[2];
 /* índice de fuerza: 100 = primer registro */
-function strength(id){let h=hist(id);if(LOADED[id]&&LOADED[id][0]==='r'&&h.length)h=h.filter(x=>x[3]===h[h.length-1][3]);if(!h.length)return[];const b=strIdx(id,h[0])||1;return h.map(x=>[x[0],Math.round(strIdx(id,x)/b*100)])}
+function strength(id){let h=hist(id);if(LOADED[id]&&LOADED[id][0]==='r'&&h.length)h=h.filter(x=>x[3]===h[h.length-1][3]);else if(LOADED[id]&&h.some(x=>x[3]))h=h.filter(x=>x[3]);if(!h.length)return[];const b=strIdx(id,h[0])||1;return h.map(x=>[x[0],Math.round(strIdx(id,x)/b*100)])}
 const doneIds=()=>[...new Set(S.sessions.flatMap(s=>(s.ex||[]).map(e=>e[0])))].filter(id=>EX[id]);
 function strengthAll(days=42){const f=since(days),l=doneIds().filter(id=>!EX[id].timed).map(id=>strength(id).filter(x=>x[0]>=f)).filter(h=>h.length>=3).map(h=>(h[h.length-1][1]/h[0][1]-1)*100).sort((a,b)=>a-b);return l.length?{pct:Math.round(l[l.length>>1]),n:l.length}:null}
 /* sesiones hechas y previstas en las últimas semanas cerradas */
@@ -41,7 +41,8 @@ function kcalPlan(){const T=targets(),e=S.ev;if(!T||T.lock||S.tg)return null;con
   return null}
 /* propuestas ordenadas por importancia; cada una dice por qué y tú decides */
 function advice(){const o=[],T=targets(),hid=S.adv||{},add=(id,t,why,act,lb)=>{if(!(hid[id]>since(7)))o.push({id,t,why,act,lb})};if(!S.setup||S.alert)return o;
-  const L=S.sessions.filter(s=>!s.par).slice(-4),A=adher();
+  const L=S.sessions.filter(s=>!s.par).slice(-4),A=adher(),z=L[L.length-1],e=S.ev;
+  if(z&&z.rate==='F'&&!z.pain&&e&&!care(e)&&(e.exp===0&&e.prev==null||strong(e)&&!S.recol&&startWeek(e)>S.pw))add('prev','¿Ya entrenabas antes?','Tu última sesión fue fácil. Con unas preguntas ajusto tu nivel y tus pesos.','prev','Responder');
   if(S.deN>0)add('fat','Sesiones con una serie menos','Las últimas fueron muy duras o dormiste mal. Es para que te recuperes, no un retroceso.');
   if(A&&A.weeks>=2&&A.done/A.plan<.6){const d=daysOf(S.pw);add('adh',d>2?`Pasar a ${d-1} días por semana`:'Usar sesiones Express',`En ${A.weeks} semanas hiciste ${A.done} de ${A.plan} sesiones. Un plan que cumples rinde más que uno que no.`,d>2&&S.ev?'days':'',d>2&&S.ev?'Cambiar':'')}
   for(const[id,k,h]of stalled().slice(0,2)){const n=EX[id].name,z=h[h.length-1];
@@ -52,6 +53,7 @@ function advice(){const o=[],T=targets(),hid=S.adv||{},add=(id,t,why,act,lb)=>{i
     const K=kcalPlan();if(K)add('kc'+(K.k||K.t),K.t,K.why,K.k?'kcal:'+K.k:K.go||'',K.k?'Aplicar':K.go?'Ir':'')}
   return o}
 function applyAdvice(id){const a=advice().find(x=>x.id===id);if(!a)return;const[k,v]=(a.act||'').split(':');
+  if(k==='prev'){openEval(['exp','prev','off','gear','pain','med','can']);return}
   if(k==='com'||k==='prog'){tab=k;fday=null;render();scrollTo(0,0);if(k==='prog')loadFotos();return}
   if(k==='kcal'){S.tj=[...(S.tj||[]),{d:dkey(),k:+v,why:a.why}].slice(-20)}
   else if(k==='down'||k==='up'){S.load={...S.load,[v]:stepLoad(v,k==='up'?1:-1)};S.xb={...S.xb,[v]:0}}
@@ -78,6 +80,16 @@ function eatCard(){const T=targets();if(!T||T.lock)return'';const E=eaten(dkey()
 function logMeal(i,n){const T=targets(),d=fday==null?todayIdx():fday,k=SLOTS[i][0],dk=dayKey(d),l=(S.fl||{})[dk]||[],j=l.findIndex(x=>x[0]===k);
   if(j>=0&&!n)putLog(dk,null,j);else{const m=menu(d,T)[i],r=pack(k,dishName(m)+(n===.5?', la mitad':''),m.t,n||1);putLog(dk,r,j>=0?j:null)}
   if(n)history.back();render()}
+/* calibrar: repeticiones que quedaban tras la serie 1 y, si cambió el peso, tras la 2 */
+const LEG=['goblet','peso_muerto','paso_lateral','zancada','puente'],RIRT=['0–1','2–3','4–5','6+'];
+function rirAsk(){const it=P.items[P.i],id=it[0],q=P.cq=P.cq||{};if(RT[P.k]||P.phase!=='rest'||!strong(S.ev)||isAux(it)||EX[id].timed||(S.cal||{})[id]||!((P.log||{})[P.i]||[]).length)return'';
+  if(P.set>1&&q[P.i]==null||P.set===3&&LOADED[id]&&q[P.i]===1)return`<div class="rir"><p>¿Cuántas más podías hacer?</p><div>${RIRT.map((t,i)=>`<button data-act="rir" data-v="${i}">${t}</button>`).join('')}</div></div>`;return''}
+function rir(r){const id=P.items[P.i][0],L=LOADED[id];let m='Peso justo.',ch=0;P.cq[P.i]=P.set>2?2:1;(P.calq=P.calq||{})[id]=1;
+  const xb=n=>S.xb={...S.xb,[id]:Math.max(-4,Math.min(6,((S.xb||{})[id]||0)+n))},ok=()=>S.cal={...S.cal,[id]:dkey()};
+  if(L){const c0=loadOf(id),st=r<2?r-1:L[0]==='r'?1:LEG.includes(id)?(r===2?2:4):r-1;for(let i=0;i<Math.abs(st);i++)S.load={...S.load,[id]:stepLoad(id,Math.sign(st))};S.lc={...S.lc,[id]:0};ch=loadOf(id)!==c0;
+    if(ch)m=`Siguiente serie: ${loadTxt(id).toLowerCase()}`;else if(r>1){xb(3);ok();m='No tienes más peso: la próxima vez, 3 repeticiones más.'}else{ok();if(!r)m='Haz menos repeticiones en la siguiente.'}}
+  else{ok();if(r===3&&canUp(id)){S.up={...S.up,[id]:true};m=`La próxima vez: ${EX[UP[id][0]].name.toLowerCase()}.`}else if(r>1){xb(3);m='La próxima vez, 3 repeticiones más.'}else if(!r){xb(-2);m='La próxima vez, 2 repeticiones menos.'}else m='Repeticiones justas.'}
+  save();document.querySelectorAll('.rir').forEach(x=>x.innerHTML=`<p role="status"><b>${m}</b></p>`);if(L)document.querySelectorAll('.ldt').forEach(x=>x.textContent=loadTxt(id))}
 const MNM=Object.fromEntries(MGR);
 function musTxt(id){const l=(MUSC[id]||'').split(' ').filter(Boolean),a=l.filter(x=>x[0]!=='_').map(x=>MNM[x]),b=l.filter(x=>x[0]==='_').map(x=>MNM[x.slice(1)].toLowerCase());return a.length?`Trabaja: ${a.join(' y ').toLowerCase()}${b.length?`. Ayuda: ${b.join(' y ')}`:''}`:EX[id].m}
 function exNow(id){for(const k of cyc()){const s=session(k,defMode()),x=s.main.find(i=>i[0]===id);if(x){const h=hist(id).pop();return`<p class="num" style="margin-bottom:14px"><b>${x[1]} series de ${x[2]}${EX[id].timed?' s':' repeticiones'}${EX[id].side?' por lado':''}</b>, descanso ${s.rest} s.${h?` <span class="mut">Última vez: ${fk(h[2])}${EX[id].timed?' s':''} de promedio.</span>`:''}</p>`}}return''}

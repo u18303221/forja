@@ -1,4 +1,4 @@
-import * as T from './three.js';import {GLTFLoader} from './GLTFLoader.js';import {E3} from './moves.js';
+import * as T from './three.js';import {GLTFLoader} from './GLTFLoader.js';import {E3,W3} from './moves.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),R=Math.PI/180,Q=()=>new T.Quaternion(),AX=V(1,0,0),AY=V(0,1,0),AZ=V(0,0,1);
 const B=import.meta.url.replace(/[^/]*$/,'');
 const es=x=>x*x*(3-2*x),cl=(x,a,b)=>Math.min(b,Math.max(a,x)),mixn=(a,b,t)=>a+(b-a)*t;
@@ -119,22 +119,23 @@ export async function load(kd){const L=new GLTFLoader(),[g,h]=await Promise.all(
  await new Promise(r=>{const m=H.mesh.material,ok=()=>m.map.image&&m.normalMap.image;const t0=Date.now(),f=()=>ok()||Date.now()-t0>8000?r():setTimeout(f,40);f()});return H}
 /* con mancuernas, la mochila y las botellas se dibujan como mancuernas */
 let GEAR='';export function gear(g){if(g===GEAR)return false;GEAR=g;S0={};cams={};cur=null;return true}
-const PO=id=>{const p=E3[id].p||{};if(GEAR!=='db'||!(p.pack||p.bottle))return p;const{pack,bottle,...r}=p;return{...r,db:1}};
+const X=id=>GEAR==='db+'&&W3[id]||E3[id];
+const PO=id=>{const p=X(id).p||{};if(!GEAR||!(p.pack||p.bottle))return p;const{pack,bottle,...r}=p;return{...r,db:1}};
 const grip=p=>{for(const s of['al','ar'])if(p[s].at)p[s]={...p[s],at:[Math.max(.23,p[s].at[0]),p[s].at[1],p[s].at[2]],fist:.85};return p};
-const F=id=>S0[id]??=(()=>{const e=E3[id],k={},pk=GEAR==='db'&&(e.p||{}).pack;const get=n=>k[n]??=(pk?grip:x=>x)(full(typeof n=='string'?(n[0]=='~'?mir(e.k[n.slice(1)]):e.k[n]):n));return{e,fr:e.seq.map(get)}})();
+const F=id=>S0[id]??=(()=>{const e=X(id),k={},pk=GEAR&&(e.p||{}).pack;const get=n=>k[n]??=(pk?grip:x=>x)(full(typeof n=='string'?(n[0]=='~'?mir(e.k[n.slice(1)]):e.k[n]):n));return{e,fr:e.seq.map(get)}})();
 const setPose=(id,u)=>{const{e,fr}=F(id);if(e.cyc){const n=fr.length,x=((u%1)+1)%1*n,i=Math.floor(x);H.pose(fr[i],fr[(i+1)%n],es(cl((x-i)/(e.mv||1),0,1)))}else H.pose(fr[0],fr[1],u)};
 const hold=()=>{const a=H.at('middle_01_l'),b=H.at('middle_01_r');return a.add(b).multiplyScalar(.5)};
 const tube=(m,a,b)=>{m.visible=true;m.position.copy(a).add(b).multiplyScalar(.5);const d=b.clone().sub(a);m.scale.set(1,d.length(),1);m.quaternion.setFromUnitVectors(AY,d.normalize())};
-const props=id=>{const e=E3[id];if(cur!==id){cur=id;setMood(e.mood);H.muscles(id,e.m);for(const n in P)P[n].visible=false;for(const n in PO(id)){const v=PO(id)[n];if(n=='dbv'){P.db.visible=true;continue}P[n].visible=true;if(P[n+'2'])P[n+'2'].visible=true;if(Array.isArray(v)){P[n].position.set(v[3]||0,v[1]||0,v[0]);P[n].rotation.y=(v[2]||0)*R}}}
- const p=PO(id);if(p.dbv){P.db.position.copy(hold());P.db.quaternion.identity()}
+const props=id=>{const e=X(id);if(cur!==id){cur=id;setMood(e.mood);H.muscles(id,e.m);for(const n in P)P[n].visible=false;for(const n in PO(id)){const v=PO(id)[n];if(n=='dbv'){P.db.visible=true;continue}P[n].visible=true;if(P[n+'2'])P[n+'2'].visible=true;if(Array.isArray(v)){P[n].position.set(v[3]||0,v[1]||0,v[0]);P[n].rotation.y=(v[2]||0)*R}}}
+ const p=PO(id);if(p.dbv){P.db.position.copy(hold());P.db.rotation.set(0,0,p.dbv===2?Math.PI/2:0)}
  if(p.band){const c=P.band.children,h=s=>H.at('middle_01_'+s),k=s=>H.at('calf_'+s).lerp(H.at('foot_'+s),.12),f=s=>H.at('ball_'+s);c.forEach(x=>x.visible=false);
   if(p.band=='h')tube(c[0],h('l'),h('r'));else if(p.band=='f'){tube(c[0],h('l'),f('l'));tube(c[1],h('r'),f('r'));tube(c[2],f('l'),f('r'))}else for(const[i,z]of[[0,.055],[1,-.055]])tube(c[i],k('l').add(V(.05,0,z)),k('r').add(V(-.05,0,z)))}
  if(p.pack){P.pack.position.copy(hold()).add(V(...(p.pack.o||[0,0,0])));P.pack.rotation.set((p.pack.rx||0)*R,(p.pack.ry||0)*R,0)}if(p.wheel){P.wheel.position.copy(hold());P.wheel.position.y=.09}
  const bt=p.db?'db':p.bottle?'bottle':'';if(bt)for(const s of['l','r']){const o=s=='l'?P[bt]:P[bt+'2'],h=H.b['hand_'+s],q=h.getWorldQuaternion(Q()).multiply(H.rq['hand_'+s].clone().invert());o.position.copy(H.at('hand_'+s)).add(V(s=='l'?.095:-.095,-.03,.012).applyQuaternion(q));o.quaternion.copy(q.multiply(Q().setFromAxisAngle(AX,90*R)))}};
 const BN=['Head','hand_l','hand_r','middle_04_leaf_l','middle_04_leaf_r','lowerarm_l','lowerarm_r','calf_l','calf_r','foot_l','foot_r','ball_leaf_l','ball_leaf_r','pelvis','upperarm_l','upperarm_r'];
-const frame=(id,asp)=>cams[id+asp]??=(()=>{const e=E3[id],[az,elv]=e.c||[40,10],pts=[];for(let u=0;u<=1.001;u+=e.cyc?.125:.25){setPose(id,u);cur=null;props(id);for(const b of BN){const v=H.at(b);pts.push(v);if(b=='Head'){const up=V(0,.21,0).applyQuaternion(H.b.Head.getWorldQuaternion(Q()).multiply(H.rq.Head.clone().invert()));pts.push(v.clone().add(up))}}for(const n of['pack','chair','wheel','db','db2'])if(P[n].visible){const b=new T.Box3().setFromObject(P[n]);pts.push(b.min.clone(),b.max.clone())}}
+const frame=(id,asp)=>cams[id+asp]??=(()=>{const e=X(id),[az,elv]=e.c||[40,10],pts=[];for(let u=0;u<=1.001;u+=e.cyc?.125:.25){setPose(id,u);cur=null;props(id);for(const b of BN){const v=H.at(b);pts.push(v);if(b=='Head'){const up=V(0,.21,0).applyQuaternion(H.b.Head.getWorldQuaternion(Q()).multiply(H.rq.Head.clone().invert()));pts.push(v.clone().add(up))}}for(const n of['pack','chair','wheel','db','db2'])if(P[n].visible){const b=new T.Box3().setFromObject(P[n]);pts.push(b.min.clone(),b.max.clone())}}
   pts.push(V(0,0,pts[13].z));for(const x of e.ext||[])pts.push(V(...x));const d=V(Math.sin(az*R)*Math.cos(elv*R),Math.sin(elv*R),Math.cos(az*R)*Math.cos(elv*R)),rt=V().crossVectors(AY,d).normalize(),up=V().crossVectors(d,rt),pr=v=>[v.dot(rt),v.dot(up),v.dot(d)];const q=pts.map(pr),mm=i=>[Math.min(...q.map(a=>a[i])),Math.max(...q.map(a=>a[i]))],[x0,x1]=mm(0),[y0,y1]=mm(1),z1=mm(2)[1],tn=Math.tan(12*R);
   const mx=(x0+x1)/2,my=(y0+y1)/2,D=1.08*Math.max(...q.map(a=>a[2]+Math.max(Math.abs(a[0]-mx)/asp,Math.abs(a[1]-my))/tn)),c=V().addScaledVector(rt,(x0+x1)/2).addScaledVector(up,(y0+y1)/2-.02);return{p:c.clone().addScaledVector(d,D),c}})();
 export function render(id,u,w,h){const asp=Math.round(w/h*20)/20,c=frame(id,asp);if(cam.aspect!==w/h){cam.aspect=w/h;cam.updateProjectionMatrix()}setPose(id,u);props(id);cam.position.copy(c.p);cam.lookAt(c.c);scene.fog.near=c.p.distanceTo(c.c)+1.2;scene.fog.far=scene.fog.near+4;if(sky.visible){const f=c.c.clone().sub(c.p).normalize();sky.position.copy(c.c).addScaledVector(f,3.2);sky.quaternion.copy(cam.quaternion);const D=c.p.distanceTo(c.c)+3.2,hh=D*Math.tan(12*R);sky.getObjectByName('moon').position.set(-hh*cam.aspect*.52,hh*.56,0);sky.children[1].position.y=-hh*.05;sky.children[1].material.opacity=.65+.2*Math.sin(performance.now()/900)}const s=ren.getSize(new T.Vector2());if(s.x!=w||s.y!=h)ren.setSize(w,h,false);ren.render(scene,cam);return ren.domElement}
-export const has=id=>!!E3[id]&&!!H,cyc=id=>!!E3[id].cyc,period=id=>E3[id].per,human=()=>H,defs=E3;
+export const has=id=>!!X(id)&&!!H,cyc=id=>!!X(id).cyc,period=id=>X(id).per,human=()=>H,defs=E3;
 export function check(id){const r=[];const{e}=F(id);for(const u of e.cyc?[0,.125,.25,.375,.5,.625,.75,.875]:[0,.25,.5,.75,1]){H.err=0;setPose(id,u);const l=H.lowest(4);r.push([u,l.lo,l.at,+(H.err).toFixed(3)])}return r}
